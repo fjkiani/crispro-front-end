@@ -1,23 +1,25 @@
-import path from 'path';
-import { defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react';
+/// <reference types="vitest" />
+import { defineConfig, mergeConfig } from 'vitest/config';
+import viteConfig from './vite.config.js';
 
-// Minimal vitest config for v3 tumor board smoke tests.
-// (Prior repo state: this file was 2 bytes of whitespace, which broke `vitest`
-//  everywhere. The inline `vitest` block in package.json was being overridden
-//  by the empty file. This config restores the same intent + adds `@` alias
-//  parity with vite.config.js so component tests can resolve absolute imports.)
-export default defineConfig({
-  plugins: [react({ jsxRuntime: 'automatic' })],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-      '~': path.resolve(__dirname, './src'),
+/** Canonical Render deploy root: oncology-coPilot/ (parent), not oncology-coPilot/oncology-coPilot/. */
+export default mergeConfig(
+  viteConfig,
+  defineConfig({
+    test: {
+      environment: 'jsdom',
+      globals: true,
+      setupFiles: ['./src/setupTests.js'],
+      include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
+      exclude: [
+        '**/node_modules/**',
+        '**/dist/**',
+        '**/_archive/**',
+        '**/e2e/**',
+        '**/oncology-backend-minimal/**',
+        '**/oncology-coPilot/src/**',
+      ],
+      css: false,
     },
-  },
-  test: {
-    environment: 'jsdom',
-    setupFiles: ['./src/setupTests.js'],
-    globals: true,
-  },
-});
+  }),
+);

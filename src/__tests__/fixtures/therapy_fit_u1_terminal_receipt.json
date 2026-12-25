@@ -1,0 +1,863 @@
+{
+  "schema_version": "terminal_u1_therapy_fit_receipt_2026_11_28",
+  "ruo_disclaimer": "Research Use Only (RUO).",
+  "artifact_locks": {
+    "stage2a_bilinear_8d15d": {
+      "path": "crispro_8d_bilinear_decoder_v2.json",
+      "sha256": "189b112a546c70e0d0c07a6983d41329323ebd57b9ae23e164f563b27139a571",
+      "metric": "W_MoA_8x24_v2_locked"
+    },
+    "stage2b_pillar_e_v12": {
+      "path": "pillar_e_v12_model.json",
+      "sha256": "5f0a08ac501215582b446ff373978f5e4619cb638eac80a725ad99d86c9dc9c2",
+      "standalone_path": "pillar_e_v12_standalone.py",
+      "standalone_sha256": "e0116296d7ed3b92cc322e2b569ad5b03b1389b3e1839c2570f4bd3f645bc3c7",
+      "default_head": "v12_sparse_all28_logistic_q75",
+      "disk_oof_auroc": "0.684038",
+      "disk_oof_ece": "0.108332",
+      "disk_hit_drug50": "5/11"
+    },
+    "stage2c_mm_spe_lolo": {
+      "path": "mm_spe_ml_lolo_calibrated_weights_v2.json",
+      "sha256": "9a8d66a1c01903e804922aee2637ee566c5751dd769a0b686730fd3391cb8e88",
+      "metric": "SPE_oof_auroc=0.7011; SPE_Imputed_CRISPR=0.7622; S_target_aligned=0.6582"
+    },
+    "stage2_s2_sl_loao_receipt": {
+      "path": "models/sl_ml_engine/s2_evaluation_metrics.json",
+      "sha256": "9d9238d2569998c5da42afd43b416a4c43362f6718f99f0459a5bb6989c51902",
+      "joblib_path": "models/crispro_sl_ml_v1.joblib",
+      "joblib_sha256": "1afc6247d570734fb6b0778d40648ec9164cadf9beefe922bdcd2912ccbe145e",
+      "portable_path": "crispro_sl_ml_v1_portable.json",
+      "portable_sha256": "1274e85222fbf8e8a3878e6a7bd0437e5bd2e52f01c03aab22399befda295ca0",
+      "feature_store_path": "sl_5layer_feature_store_v1.json",
+      "feature_store_sha256": "cf91fc2f68f58ba33a8ec77f070454d6a987fdfc2a23bbc38b57d42eec71a6f4",
+      "metric": "SL_Ensemble_LOAO_auroc=0.9716; ranker=M3_monotonic_gbdt_ranker; portable_json=live"
+    },
+    "stage2b_pillar_e_v14": {
+      "path": "pillar_e_v14_model.json",
+      "sha256": "43409b7c685f4c2b35289d4361f01b60ba9b38af68780cfbdde56ca11da0dbea",
+      "metric": "PillarE_v14_GDSC2_ovarian_LODO_locked"
+    },
+    "stage3_diamond_sae": {
+      "path": "diamond_sae_3level_validation_receipt.json",
+      "sha256": "3d526a6b92026ba3ae3e9afa7bb2cc47c6bf988e9af9e0cb5b29b0297eb0302c",
+      "git_commit_prefix": "147e7d9da",
+      "metric": "peak_|delta_SAE|_VUS_AUROC\u22480.9961"
+    },
+    "stage3_mbd4_trajectory": {
+      "path": "mbd4_next_pathway_sae_trajectory_receipt.json",
+      "sha256": "6021f2a5948f15fb42b5e0154eb1c7da03c1b8e987c1fdd41fcb0d2df7fcb677",
+      "git_commit_prefix": "9c3a525a",
+      "metric": "CpG->TpG_next_hit_trajectory\u22480.757"
+    },
+    "stage1_evo2_sae_variant_dosage_v1": {
+      "path": "evo2_sae_variant_dosage_v1.json",
+      "sha256": "8a709e564bb491f81bf83b882ef777980179245b16486daa341a41f414da4bfd",
+      "expected_sha256": "8a709e564bb491f81bf83b882ef777980179245b16486daa341a41f414da4bfd",
+      "canonical_payload_sha256": "413f2d67b53b9067f62569cf7362dcefcc812597aeac12435feadff68111fa0c",
+      "metric": "3tier_functional_dosage_plus_two_domain_zygosity_locked"
+    },
+    "evo2_sae_variant_dosage_v1": {
+      "path": "evo2_sae_variant_dosage_v1.json",
+      "sha256": "8a709e564bb491f81bf83b882ef777980179245b16486daa341a41f414da4bfd",
+      "expected_sha256": "8a709e564bb491f81bf83b882ef777980179245b16486daa341a41f414da4bfd",
+      "canonical_payload_sha256": "413f2d67b53b9067f62569cf7362dcefcc812597aeac12435feadff68111fa0c",
+      "metric": "3tier_functional_dosage_plus_two_domain_zygosity_locked"
+    },
+    "stage2_multigene_kill_v2": {
+      "path": "crispro_multigene_kill_v2.json",
+      "sha256": "3de461c1bebc670a90a32b8818ff2a6f5af015e36c2d8acb62dbdaaa38172743",
+      "expected_sha256": "3de461c1bebc670a90a32b8818ff2a6f5af015e36c2d8acb62dbdaaa38172743",
+      "canonical_payload_sha256": "b0237d1651374eac65149aed10ab9165387a858c2b63318d9b43b3a30927840b",
+      "metric": "5fold_OOF_top1_kill=+0.4123SD; lift=+0.1152SD(p=0.01396)"
+    },
+    "crispro_multigene_kill_v2": {
+      "path": "crispro_multigene_kill_v2.json",
+      "sha256": "3de461c1bebc670a90a32b8818ff2a6f5af015e36c2d8acb62dbdaaa38172743",
+      "expected_sha256": "3de461c1bebc670a90a32b8818ff2a6f5af015e36c2d8acb62dbdaaa38172743",
+      "canonical_payload_sha256": "b0237d1651374eac65149aed10ab9165387a858c2b63318d9b43b3a30927840b",
+      "metric": "5fold_OOF_top1_kill=+0.4123SD; lift=+0.1152SD(p=0.01396)"
+    },
+    "stage2_empirical_gene_drug_matrix_v2": {
+      "path": "empirical_gene_drug_matrix_v2.json",
+      "sha256": "01abed34a0e75662a9af9462a100945838b9f1ec9e330d6c072a558838fa6572",
+      "expected_sha256": "01abed34a0e75662a9af9462a100945838b9f1ec9e330d6c072a558838fa6572",
+      "canonical_payload_sha256": "5eb8028a569f25ee1cc1ee9205b7d05b96a3ba5d1425187a41c55899e611d9c6",
+      "metric": "demined_FWL_SmythHC2_ashr_bilateral_matrix_v2"
+    },
+    "empirical_gene_drug_matrix_v2": {
+      "path": "empirical_gene_drug_matrix_v2.json",
+      "sha256": "01abed34a0e75662a9af9462a100945838b9f1ec9e330d6c072a558838fa6572",
+      "expected_sha256": "01abed34a0e75662a9af9462a100945838b9f1ec9e330d6c072a558838fa6572",
+      "canonical_payload_sha256": "5eb8028a569f25ee1cc1ee9205b7d05b96a3ba5d1425187a41c55899e611d9c6",
+      "metric": "demined_FWL_SmythHC2_ashr_bilateral_matrix_v2"
+    },
+    "stage2d_adc_and_ras_two_door_empirical_v1": {
+      "path": "adc_and_ras_two_door_empirical_v1.json",
+      "sha256": "7a0d8b72d0f8717335c46a1c60e68dd2270796b8e9a64ed75dcda673217461ed",
+      "expected_sha256": "7a0d8b72d0f8717335c46a1c60e68dd2270796b8e9a64ed75dcda673217461ed",
+      "canonical_payload_sha256": "1d1ccd8368fd03bbd8526df4d35d8e3bab8f6cb115767f4257be57e7b8ff1d6a",
+      "metric": "OLS_stromal_SLFN11_R2=0.4734;GDSC2_CPT_rho=-0.3714;CRC_485_21row_1L_2L"
+    },
+    "adc_and_ras_two_door_empirical_v1": {
+      "path": "adc_and_ras_two_door_empirical_v1.json",
+      "sha256": "7a0d8b72d0f8717335c46a1c60e68dd2270796b8e9a64ed75dcda673217461ed",
+      "expected_sha256": "7a0d8b72d0f8717335c46a1c60e68dd2270796b8e9a64ed75dcda673217461ed",
+      "canonical_payload_sha256": "1d1ccd8368fd03bbd8526df4d35d8e3bab8f6cb115767f4257be57e7b8ff1d6a",
+      "metric": "OLS_stromal_SLFN11_R2=0.4734;GDSC2_CPT_rho=-0.3714;CRC_485_21row_1L_2L"
+    }
+  },
+  "somatic_de_mining_summary": {},
+  "held_out_5fold_cell_line_cv": {
+    "folds": [
+      {
+        "fold": 1,
+        "line_screen_mean_kill_z": -0.2202,
+        "n_eval_lines": 139,
+        "ungated_unshrunk_top1_mean_kill_z": 0.364,
+        "v2_noisy_or_top1_mean_kill_z": 0.3299,
+        "v2_vs_ungated_lift_sd": -0.034
+      },
+      {
+        "fold": 2,
+        "line_screen_mean_kill_z": -0.2455,
+        "n_eval_lines": 139,
+        "ungated_unshrunk_top1_mean_kill_z": 0.0163,
+        "v2_noisy_or_top1_mean_kill_z": 0.3269,
+        "v2_vs_ungated_lift_sd": 0.3106
+      },
+      {
+        "fold": 3,
+        "line_screen_mean_kill_z": -0.1812,
+        "n_eval_lines": 138,
+        "ungated_unshrunk_top1_mean_kill_z": 0.3803,
+        "v2_noisy_or_top1_mean_kill_z": 0.5302,
+        "v2_vs_ungated_lift_sd": 0.15
+      },
+      {
+        "fold": 4,
+        "line_screen_mean_kill_z": -0.1483,
+        "n_eval_lines": 138,
+        "ungated_unshrunk_top1_mean_kill_z": 0.3595,
+        "v2_noisy_or_top1_mean_kill_z": 0.4554,
+        "v2_vs_ungated_lift_sd": 0.0959
+      },
+      {
+        "fold": 5,
+        "line_screen_mean_kill_z": -0.1664,
+        "n_eval_lines": 138,
+        "ungated_unshrunk_top1_mean_kill_z": 0.3672,
+        "v2_noisy_or_top1_mean_kill_z": 0.4202,
+        "v2_vs_ungated_lift_sd": 0.053
+      }
+    ],
+    "n_evaluated_gdsc2_drugs": 272,
+    "n_evaluated_solid_mss_lines": 692,
+    "n_splits": 5,
+    "out_of_fold_lift_vs_null_sd": 0.6047,
+    "out_of_fold_lift_vs_ungated_sd": 0.1152,
+    "paired_p_value_v2_vs_ungated": 0.013955,
+    "paired_t_stat_v2_vs_ungated": 2.4584,
+    "random_state": 42,
+    "screen_average_null_kill_sd": -0.1924,
+    "ungated_top1_hit_rate_ge_0p5_sd": 0.3829,
+    "ungated_unshrunk_top1_mean_kill_sd": 0.2971,
+    "v2_noisy_or_top1_mean_kill_sd": 0.4123,
+    "v2_top1_hit_rate_ge_0p5_sd": 0.448
+  },
+  "adc_three_gate_operator": {},
+  "crc_ras_1l_vs_2l_routing": {},
+  "depmap_live_modal_evo2_somatic_summary": {},
+  "archetypes": {
+    "1a_mbd4_biallelic_ak": {
+      "patient_id": "ARCHETYPE-1A-AK",
+      "active_door": "DOOR_1_DDR_REPLICATION_STRESS",
+      "parp_falsification_gate": {
+        "drug_names": [
+          "Olaparib",
+          "Niraparib",
+          "Rucaparib"
+        ],
+        "status": "GENOTYPE_FALSIFIED",
+        "falsified": true,
+        "reason": "GENOTYPE_FALSIFIED (PARP1 upregulation p = 0.605; GDSC2 Olaparib AUROC = 0.401, p = 0.905): MBD4 loss-of-function in BRCA-WT does not confer single-agent PARP inhibitor synthetic lethality without PARP1-anchored trapping + RNF144A gate (parp1_z>0.5 & rnf144a_z<-0.5), elevated PARP1 RNA (rho \u2248 -0.416), or DNA S3 > 0.075 (LOTO AUROC = 0.887).",
+        "parp1_upregulation_p": 0.605,
+        "gdsc2_olaparib_auroc": 0.401,
+        "gdsc2_olaparib_p": 0.905,
+        "parp1_rna_rho": -0.416,
+        "s3_loto_auroc": 0.887,
+        "s3_threshold": 0.075,
+        "patient_s3_score": null,
+        "patient_parp1_rna_z": null
+      },
+      "evo2_gene_dosage_weights": {},
+      "adc_3gate_operator": {},
+      "blacklisted_drugs": [
+        {
+          "drug_name": "Olaparib / Niraparib",
+          "status": "GENOTYPE_FALSIFIED",
+          "reason": "GENOTYPE_FALSIFIED (PARP1 upregulation p = 0.605; GDSC2 Olaparib AUROC = 0.401, p = 0.905): MBD4 loss-of-function in BRCA-WT does not confer single-agent PARP inhibitor synthetic lethality without PARP1-anchored trapping + RNF144A gate (parp1_z>0.5 & rnf144a_z<-0.5), elevated PARP1 RNA (rho \u2248 -0.416), or DNA S3 > 0.075 (LOTO AUROC = 0.887).",
+          "statistical_receipts": {
+            "parp1_upregulation_p": 0.605,
+            "gdsc2_olaparib_auroc": 0.401,
+            "gdsc2_olaparib_p": 0.905,
+            "parp1_rna_rho": -0.416,
+            "s3_loto_auroc": 0.887
+          }
+        }
+      ],
+      "top_ranked_drugs": [
+        {
+          "rank": 1,
+          "drug_name": "Gemcitabine + Carboplatin (Bevacizumab Gate: NOT_ASSESSABLE_MISSING_INPUT)",
+          "drug_class": "Nucleoside Analog (BER SL) + Platinum (Bevacizumab Gate Requires Measured S_sen/H_clean RNA)",
+          "door": "DOOR_1",
+          "composite_score": 0.959,
+          "calibrated_response_prob": 0.9514,
+          "h_plus_v2": 1.8687,
+          "p_kill_v2": 0.8299,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9992,
+          "sl_dosage_weights": {
+            "MBD4": 1.0,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 2,
+          "drug_name": "Ceralasertib (AZD6738)",
+          "drug_class": "ATR Kinase Inhibitor (Replication Stress Synthetic Lethality)",
+          "door": "DOOR_1",
+          "composite_score": 0.955,
+          "calibrated_response_prob": 0.9469,
+          "h_plus_v2": 1.1444,
+          "p_kill_v2": 0.6628,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 1.0,
+          "sl_dosage_weights": {
+            "MBD4": 1.0,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 3,
+          "drug_name": "Berzosertib (VX-970 / M6620)",
+          "drug_class": "ATR Kinase Inhibitor (IV Replication Fork Collapse)",
+          "door": "DOOR_1",
+          "composite_score": 0.9476,
+          "calibrated_response_prob": 0.9369,
+          "h_plus_v2": 0.0837,
+          "p_kill_v2": 0.0764,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9992,
+          "sl_dosage_weights": {
+            "MBD4": 1.0,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 4,
+          "drug_name": "APR-1051 / Zenosertib (ZN-c3) / Debio 0123",
+          "drug_class": "PLK1/2-Sparing Selective WEE1 Kinase Inhibitor",
+          "door": "DOOR_1",
+          "composite_score": 0.94,
+          "calibrated_response_prob": 0.926,
+          "h_plus_v2": 1.1412,
+          "p_kill_v2": 0.6618,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 1.0,
+          "sl_dosage_weights": {
+            "MBD4": 1.0,
+            "TP53": 0.982
+          }
+        }
+      ],
+      "top_609_trials": [
+        {
+          "nct_id": "NCT07213804",
+          "title": "A Two-Part Phase 3 Study of Sofetabart Mipitecan (LY4170156) in Participants With Platinum-Resistant (Part A) and Platinum-Sensitive (Part B) Ovarian Cancer",
+          "match_score": 1.4218,
+          "matched_trial_moa_drivers": []
+        },
+        {
+          "nct_id": "NCT05579366",
+          "title": "Rinatabart Sesutecan (Rina-S, PRO1184, GEN1184) for Advanced Solid Tumors (GCT1184-01/ PRO1184-001)",
+          "match_score": 1.2772,
+          "matched_trial_moa_drivers": []
+        }
+      ]
+    },
+    "1b_mbd4_monoallelic_carrier": {
+      "patient_id": "ARCHETYPE-1B-CARRIER",
+      "active_door": "DOOR_1_DDR_REPLICATION_STRESS",
+      "parp_falsification_gate": {
+        "drug_names": [
+          "Olaparib",
+          "Niraparib",
+          "Rucaparib"
+        ],
+        "status": "GENOTYPE_FALSIFIED",
+        "falsified": true,
+        "reason": "GENOTYPE_FALSIFIED (PARP1 upregulation p = 0.605; GDSC2 Olaparib AUROC = 0.401, p = 0.905): MBD4 loss-of-function in BRCA-WT does not confer single-agent PARP inhibitor synthetic lethality without PARP1-anchored trapping + RNF144A gate (parp1_z>0.5 & rnf144a_z<-0.5), elevated PARP1 RNA (rho \u2248 -0.416), or DNA S3 > 0.075 (LOTO AUROC = 0.887).",
+        "parp1_upregulation_p": 0.605,
+        "gdsc2_olaparib_auroc": 0.401,
+        "gdsc2_olaparib_p": 0.905,
+        "parp1_rna_rho": -0.416,
+        "s3_loto_auroc": 0.887,
+        "s3_threshold": 0.075,
+        "patient_s3_score": null,
+        "patient_parp1_rna_z": null
+      },
+      "evo2_gene_dosage_weights": {},
+      "adc_3gate_operator": {},
+      "blacklisted_drugs": [
+        {
+          "drug_name": "Olaparib / Niraparib",
+          "status": "GENOTYPE_FALSIFIED",
+          "reason": "GENOTYPE_FALSIFIED (PARP1 upregulation p = 0.605; GDSC2 Olaparib AUROC = 0.401, p = 0.905): MBD4 loss-of-function in BRCA-WT does not confer single-agent PARP inhibitor synthetic lethality without PARP1-anchored trapping + RNF144A gate (parp1_z>0.5 & rnf144a_z<-0.5), elevated PARP1 RNA (rho \u2248 -0.416), or DNA S3 > 0.075 (LOTO AUROC = 0.887).",
+          "statistical_receipts": {
+            "parp1_upregulation_p": 0.605,
+            "gdsc2_olaparib_auroc": 0.401,
+            "gdsc2_olaparib_p": 0.905,
+            "parp1_rna_rho": -0.416,
+            "s3_loto_auroc": 0.887
+          }
+        }
+      ],
+      "top_ranked_drugs": [
+        {
+          "rank": 1,
+          "drug_name": "APR-1051 / Zenosertib (ZN-c3) / Debio 0123",
+          "drug_class": "PLK1/2-Sparing Selective WEE1 Kinase Inhibitor",
+          "door": "DOOR_1",
+          "composite_score": 0.939,
+          "calibrated_response_prob": 0.926,
+          "h_plus_v2": 0.5399,
+          "p_kill_v2": 0.4012,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 1.0,
+          "sl_dosage_weights": {
+            "MBD4": 0.25,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 2,
+          "drug_name": "Adavosertib (MK-1775)",
+          "drug_class": "1st-Gen WEE1 Kinase Inhibitor (G2/M Checkpoint Abrogation)",
+          "door": "DOOR_1",
+          "composite_score": 0.9388,
+          "calibrated_response_prob": 0.926,
+          "h_plus_v2": 0.5399,
+          "p_kill_v2": 0.4012,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 1.0,
+          "sl_dosage_weights": {
+            "MBD4": 0.25,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 3,
+          "drug_name": "ECI-830 (CDK2i) / Lunresertib (PKMYT1i) / Camonsertib",
+          "drug_class": "G1/S & Mitotic Chromosomal Instability (CCNE1 / CIN) Synthetic Lethality",
+          "door": "DOOR_1",
+          "composite_score": 0.9093,
+          "calibrated_response_prob": 0.8874,
+          "h_plus_v2": 0.1156,
+          "p_kill_v2": 0.104,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9994,
+          "sl_dosage_weights": {
+            "MBD4": 0.25,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 4,
+          "drug_name": "Berzosertib (VX-970 / M6620)",
+          "drug_class": "ATR Kinase Inhibitor (IV Replication Fork Collapse)",
+          "door": "DOOR_1",
+          "composite_score": 0.7629,
+          "calibrated_response_prob": 0.6867,
+          "h_plus_v2": 0.0837,
+          "p_kill_v2": 0.0764,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9992,
+          "sl_dosage_weights": {
+            "MBD4": 0.25,
+            "TP53": 0.982
+          }
+        }
+      ],
+      "top_609_trials": [
+        {
+          "nct_id": "NCT04516447",
+          "title": "A Study of ZN-c3 in Patients With Ovarian Cancer",
+          "match_score": 0.8999,
+          "matched_trial_moa_drivers": []
+        },
+        {
+          "nct_id": "NCT06666270",
+          "title": "Study of SYN818 for the Treatment of Advanced or Metastatic Solid Tumors",
+          "match_score": 0.7918,
+          "matched_trial_moa_drivers": []
+        }
+      ]
+    },
+    "2a_brca1_biallelic_hrd": {
+      "patient_id": "ARCHETYPE-2A-BRCA1-HRD",
+      "active_door": "DOOR_1_DDR_REPLICATION_STRESS",
+      "parp_falsification_gate": {
+        "drug_names": [
+          "Olaparib",
+          "Niraparib",
+          "Rucaparib"
+        ],
+        "status": "BRCA_MUT_ELIGIBLE",
+        "falsified": false,
+        "reason": "Canonical BRCA1/2 loss-of-function present; PARP inhibition indicated.",
+        "parp1_upregulation_p": 0.605,
+        "gdsc2_olaparib_auroc": 0.401,
+        "gdsc2_olaparib_p": 0.905,
+        "parp1_rna_rho": -0.416,
+        "s3_loto_auroc": 0.887,
+        "s3_threshold": 0.075,
+        "patient_s3_score": null,
+        "patient_parp1_rna_z": null
+      },
+      "evo2_gene_dosage_weights": {},
+      "adc_3gate_operator": {},
+      "blacklisted_drugs": [],
+      "top_ranked_drugs": [
+        {
+          "rank": 1,
+          "drug_name": "Olaparib / Niraparib",
+          "drug_class": "PARP1/2 Trapping Inhibitor (Door 1A HRD / PARP1-Trapping Specific)",
+          "door": "DOOR_1",
+          "composite_score": 0.9817,
+          "calibrated_response_prob": 0.9818,
+          "h_plus_v2": 0.5854,
+          "p_kill_v2": 0.4265,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 1.0,
+          "sl_dosage_weights": {
+            "BRCA1": 1.0,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 2,
+          "drug_name": "APR-1051 / Zenosertib (ZN-c3) / Debio 0123",
+          "drug_class": "PLK1/2-Sparing Selective WEE1 Kinase Inhibitor",
+          "door": "DOOR_1",
+          "composite_score": 0.9406,
+          "calibrated_response_prob": 0.926,
+          "h_plus_v2": 0.7362,
+          "p_kill_v2": 0.503,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9998,
+          "sl_dosage_weights": {
+            "BRCA1": 1.0,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 3,
+          "drug_name": "Adavosertib (MK-1775)",
+          "drug_class": "1st-Gen WEE1 Kinase Inhibitor (G2/M Checkpoint Abrogation)",
+          "door": "DOOR_1",
+          "composite_score": 0.9404,
+          "calibrated_response_prob": 0.926,
+          "h_plus_v2": 0.7362,
+          "p_kill_v2": 0.503,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9998,
+          "sl_dosage_weights": {
+            "BRCA1": 1.0,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 4,
+          "drug_name": "ECI-830 (CDK2i) / Lunresertib (PKMYT1i) / Camonsertib",
+          "drug_class": "G1/S & Mitotic Chromosomal Instability (CCNE1 / CIN) Synthetic Lethality",
+          "door": "DOOR_1",
+          "composite_score": 0.9112,
+          "calibrated_response_prob": 0.8874,
+          "h_plus_v2": 0.1561,
+          "p_kill_v2": 0.1371,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9951,
+          "sl_dosage_weights": {
+            "BRCA1": 1.0,
+            "TP53": 0.982
+          }
+        }
+      ],
+      "top_609_trials": [
+        {
+          "nct_id": "NCT07156253",
+          "title": "Study of SYN818 With Olaparib for the Treatment of Locally Advanced or Metastatic Solid Tumors",
+          "match_score": 1.6574,
+          "matched_trial_moa_drivers": []
+        },
+        {
+          "nct_id": "NCT05255471",
+          "title": "MITO 35B: Olaparib Beyond Progression Compared to Platinum Chemotherapy After Secondary Cytoreductive Surgery in Recurrent Ovarian Cancer Patients.",
+          "match_score": 1.3944,
+          "matched_trial_moa_drivers": []
+        }
+      ]
+    },
+    "2b_brca2_k3326_polymorphism": {
+      "patient_id": "ARCHETYPE-2B-BRCA2-K3326",
+      "active_door": "DOOR_1_DDR_REPLICATION_STRESS",
+      "parp_falsification_gate": {
+        "drug_names": [
+          "Olaparib",
+          "Niraparib",
+          "Rucaparib"
+        ],
+        "status": "GENOTYPE_FALSIFIED",
+        "falsified": true,
+        "reason": "GENOTYPE_FALSIFIED (PARP1 upregulation p = 0.605; GDSC2 Olaparib AUROC = 0.401, p = 0.905): MBD4 loss-of-function in BRCA-WT does not confer single-agent PARP inhibitor synthetic lethality without PARP1-anchored trapping + RNF144A gate (parp1_z>0.5 & rnf144a_z<-0.5), elevated PARP1 RNA (rho \u2248 -0.416), or DNA S3 > 0.075 (LOTO AUROC = 0.887).",
+        "parp1_upregulation_p": 0.605,
+        "gdsc2_olaparib_auroc": 0.401,
+        "gdsc2_olaparib_p": 0.905,
+        "parp1_rna_rho": -0.416,
+        "s3_loto_auroc": 0.887,
+        "s3_threshold": 0.075,
+        "patient_s3_score": null,
+        "patient_parp1_rna_z": null
+      },
+      "evo2_gene_dosage_weights": {},
+      "adc_3gate_operator": {},
+      "blacklisted_drugs": [
+        {
+          "drug_name": "Olaparib / Niraparib",
+          "status": "GENOTYPE_FALSIFIED",
+          "reason": "GENOTYPE_FALSIFIED (PARP1 upregulation p = 0.605; GDSC2 Olaparib AUROC = 0.401, p = 0.905): MBD4 loss-of-function in BRCA-WT does not confer single-agent PARP inhibitor synthetic lethality without PARP1-anchored trapping + RNF144A gate (parp1_z>0.5 & rnf144a_z<-0.5), elevated PARP1 RNA (rho \u2248 -0.416), or DNA S3 > 0.075 (LOTO AUROC = 0.887).",
+          "statistical_receipts": {
+            "parp1_upregulation_p": 0.605,
+            "gdsc2_olaparib_auroc": 0.401,
+            "gdsc2_olaparib_p": 0.905,
+            "parp1_rna_rho": -0.416,
+            "s3_loto_auroc": 0.887
+          }
+        }
+      ],
+      "top_ranked_drugs": [
+        {
+          "rank": 1,
+          "drug_name": "APR-1051 / Zenosertib (ZN-c3) / Debio 0123",
+          "drug_class": "PLK1/2-Sparing Selective WEE1 Kinase Inhibitor",
+          "door": "DOOR_1",
+          "composite_score": 0.9386,
+          "calibrated_response_prob": 0.926,
+          "h_plus_v2": 0.3394,
+          "p_kill_v2": 0.2756,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 1.0,
+          "sl_dosage_weights": {
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 2,
+          "drug_name": "Adavosertib (MK-1775)",
+          "drug_class": "1st-Gen WEE1 Kinase Inhibitor (G2/M Checkpoint Abrogation)",
+          "door": "DOOR_1",
+          "composite_score": 0.9385,
+          "calibrated_response_prob": 0.926,
+          "h_plus_v2": 0.3394,
+          "p_kill_v2": 0.2756,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 1.0,
+          "sl_dosage_weights": {
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 3,
+          "drug_name": "ECI-830 (CDK2i) / Lunresertib (PKMYT1i) / Camonsertib",
+          "drug_class": "G1/S & Mitotic Chromosomal Instability (CCNE1 / CIN) Synthetic Lethality",
+          "door": "DOOR_1",
+          "composite_score": 0.9089,
+          "calibrated_response_prob": 0.8874,
+          "h_plus_v2": 0.1156,
+          "p_kill_v2": 0.104,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9994,
+          "sl_dosage_weights": {
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 4,
+          "drug_name": "Berzosertib (VX-970 / M6620)",
+          "drug_class": "ATR Kinase Inhibitor (IV Replication Fork Collapse)",
+          "door": "DOOR_1",
+          "composite_score": 0.7625,
+          "calibrated_response_prob": 0.6867,
+          "h_plus_v2": 0.0837,
+          "p_kill_v2": 0.0764,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9992,
+          "sl_dosage_weights": {
+            "TP53": 0.982
+          }
+        }
+      ],
+      "top_609_trials": [
+        {
+          "nct_id": "NCT04516447",
+          "title": "A Study of ZN-c3 in Patients With Ovarian Cancer",
+          "match_score": 0.812,
+          "matched_trial_moa_drivers": []
+        },
+        {
+          "nct_id": "NCT06666270",
+          "title": "Study of SYN818 for the Treatment of Advanced or Metastatic Solid Tumors",
+          "match_score": 0.7007,
+          "matched_trial_moa_drivers": []
+        }
+      ]
+    },
+    "3_19q12_ccne1_uri1_coamplicon": {
+      "patient_id": "ARCHETYPE-3-19Q12-CCNE1",
+      "active_door": "DOOR_1_DDR_REPLICATION_STRESS",
+      "parp_falsification_gate": {
+        "drug_names": [
+          "Olaparib",
+          "Niraparib",
+          "Rucaparib"
+        ],
+        "status": "GENOTYPE_FALSIFIED",
+        "falsified": true,
+        "reason": "GENOTYPE_FALSIFIED (PARP1 upregulation p = 0.605; GDSC2 Olaparib AUROC = 0.401, p = 0.905): MBD4 loss-of-function in BRCA-WT does not confer single-agent PARP inhibitor synthetic lethality without PARP1-anchored trapping + RNF144A gate (parp1_z>0.5 & rnf144a_z<-0.5), elevated PARP1 RNA (rho \u2248 -0.416), or DNA S3 > 0.075 (LOTO AUROC = 0.887).",
+        "parp1_upregulation_p": 0.605,
+        "gdsc2_olaparib_auroc": 0.401,
+        "gdsc2_olaparib_p": 0.905,
+        "parp1_rna_rho": -0.416,
+        "s3_loto_auroc": 0.887,
+        "s3_threshold": 0.075,
+        "patient_s3_score": null,
+        "patient_parp1_rna_z": null
+      },
+      "evo2_gene_dosage_weights": {},
+      "adc_3gate_operator": {},
+      "blacklisted_drugs": [
+        {
+          "drug_name": "Olaparib / Niraparib",
+          "status": "GENOTYPE_FALSIFIED",
+          "reason": "GENOTYPE_FALSIFIED (PARP1 upregulation p = 0.605; GDSC2 Olaparib AUROC = 0.401, p = 0.905): MBD4 loss-of-function in BRCA-WT does not confer single-agent PARP inhibitor synthetic lethality without PARP1-anchored trapping + RNF144A gate (parp1_z>0.5 & rnf144a_z<-0.5), elevated PARP1 RNA (rho \u2248 -0.416), or DNA S3 > 0.075 (LOTO AUROC = 0.887).",
+          "statistical_receipts": {
+            "parp1_upregulation_p": 0.605,
+            "gdsc2_olaparib_auroc": 0.401,
+            "gdsc2_olaparib_p": 0.905,
+            "parp1_rna_rho": -0.416,
+            "s3_loto_auroc": 0.887
+          }
+        }
+      ],
+      "top_ranked_drugs": [
+        {
+          "rank": 1,
+          "drug_name": "ECI-830 (CDK2i) / Lunresertib (PKMYT1i) / Camonsertib",
+          "drug_class": "G1/S & Mitotic Chromosomal Instability (CCNE1 / CIN) Synthetic Lethality",
+          "door": "DOOR_1",
+          "composite_score": 0.9911,
+          "calibrated_response_prob": 0.8874,
+          "h_plus_v2": 1.2953,
+          "p_kill_v2": 0.7078,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 1.0,
+          "sl_dosage_weights": {
+            "CCNE1_amp": 1.0,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 2,
+          "drug_name": "APR-1051 / Zenosertib (ZN-c3) / Debio 0123",
+          "drug_class": "PLK1/2-Sparing Selective WEE1 Kinase Inhibitor",
+          "door": "DOOR_1",
+          "composite_score": 0.9483,
+          "calibrated_response_prob": 0.926,
+          "h_plus_v2": 0.3865,
+          "p_kill_v2": 0.3062,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9963,
+          "sl_dosage_weights": {
+            "CCNE1_amp": 1.0,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 3,
+          "drug_name": "Adavosertib (MK-1775)",
+          "drug_class": "1st-Gen WEE1 Kinase Inhibitor (G2/M Checkpoint Abrogation)",
+          "door": "DOOR_1",
+          "composite_score": 0.9404,
+          "calibrated_response_prob": 0.926,
+          "h_plus_v2": 0.3865,
+          "p_kill_v2": 0.3062,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9963,
+          "sl_dosage_weights": {
+            "CCNE1_amp": 1.0,
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 4,
+          "drug_name": "Berzosertib (VX-970 / M6620)",
+          "drug_class": "ATR Kinase Inhibitor (IV Replication Fork Collapse)",
+          "door": "DOOR_1",
+          "composite_score": 0.8284,
+          "calibrated_response_prob": 0.771,
+          "h_plus_v2": 0.1012,
+          "p_kill_v2": 0.0905,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9872,
+          "sl_dosage_weights": {
+            "CCNE1_amp": 1.0,
+            "TP53": 0.982
+          }
+        }
+      ],
+      "top_609_trials": [
+        {
+          "nct_id": "NCT04516447",
+          "title": "A Study of ZN-c3 in Patients With Ovarian Cancer",
+          "match_score": 1.2074,
+          "matched_trial_moa_drivers": []
+        },
+        {
+          "nct_id": "NCT06666270",
+          "title": "Study of SYN818 for the Treatment of Advanced or Metastatic Solid Tumors",
+          "match_score": 1.1106,
+          "matched_trial_moa_drivers": []
+        }
+      ]
+    },
+    "4_post_parp_cis_reversion": {
+      "patient_id": "ARCHETYPE-4-CIS-REVERSION",
+      "active_door": "DOOR_1_DDR_REPLICATION_STRESS",
+      "parp_falsification_gate": {
+        "drug_names": [
+          "Olaparib",
+          "Niraparib",
+          "Rucaparib"
+        ],
+        "status": "EVO2_READING_FRAME_REVERSION_DETECTED",
+        "falsified": true,
+        "reason": "Secondary somatic reading-frame-restoring reversion indel restores open reading frame (|Delta_LL(rev->WT)| -> 0 nats) in BRCA1/2, PALB2, RAD51C/D, or MBD4, abolishing HRR/BER synthetic lethality and conferring acquired PARP/platinum resistance.",
+        "parp1_upregulation_p": 0.605,
+        "gdsc2_olaparib_auroc": 0.401,
+        "gdsc2_olaparib_p": 0.905,
+        "parp1_rna_rho": -0.416,
+        "s3_loto_auroc": 0.887,
+        "s3_threshold": 0.075,
+        "patient_s3_score": null,
+        "patient_parp1_rna_z": null
+      },
+      "evo2_gene_dosage_weights": {},
+      "adc_3gate_operator": {},
+      "blacklisted_drugs": [
+        {
+          "drug_name": "Olaparib / Niraparib",
+          "status": "EVO2_READING_FRAME_REVERSION_DETECTED",
+          "reason": "Secondary somatic reading-frame-restoring reversion indel restores open reading frame (|Delta_LL(rev->WT)| -> 0 nats) in BRCA1/2, PALB2, RAD51C/D, or MBD4, abolishing HRR/BER synthetic lethality and conferring acquired PARP/platinum resistance.",
+          "statistical_receipts": {
+            "parp1_upregulation_p": 0.605,
+            "gdsc2_olaparib_auroc": 0.401,
+            "gdsc2_olaparib_p": 0.905,
+            "parp1_rna_rho": -0.416,
+            "s3_loto_auroc": 0.887
+          }
+        },
+        {
+          "drug_name": "Gemcitabine + Carboplatin (Bevacizumab Gate: NOT_ASSESSABLE_MISSING_INPUT)",
+          "status": "EVO2_READING_FRAME_REVERSION_DETECTED",
+          "reason": "Secondary reading-frame-restoring somatic reversion clone detected; platinum/PARP cross-resistant."
+        }
+      ],
+      "top_ranked_drugs": [
+        {
+          "rank": 1,
+          "drug_name": "APR-1051 / Zenosertib (ZN-c3) / Debio 0123",
+          "drug_class": "PLK1/2-Sparing Selective WEE1 Kinase Inhibitor",
+          "door": "DOOR_1",
+          "composite_score": 0.9386,
+          "calibrated_response_prob": 0.926,
+          "h_plus_v2": 0.3394,
+          "p_kill_v2": 0.2756,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 1.0,
+          "sl_dosage_weights": {
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 2,
+          "drug_name": "Adavosertib (MK-1775)",
+          "drug_class": "1st-Gen WEE1 Kinase Inhibitor (G2/M Checkpoint Abrogation)",
+          "door": "DOOR_1",
+          "composite_score": 0.9382,
+          "calibrated_response_prob": 0.926,
+          "h_plus_v2": 0.3394,
+          "p_kill_v2": 0.2756,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 1.0,
+          "sl_dosage_weights": {
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 3,
+          "drug_name": "ECI-830 (CDK2i) / Lunresertib (PKMYT1i) / Camonsertib",
+          "drug_class": "G1/S & Mitotic Chromosomal Instability (CCNE1 / CIN) Synthetic Lethality",
+          "door": "DOOR_1",
+          "composite_score": 0.9089,
+          "calibrated_response_prob": 0.8874,
+          "h_plus_v2": 0.1156,
+          "p_kill_v2": 0.104,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 0.9994,
+          "sl_dosage_weights": {
+            "TP53": 0.982
+          }
+        },
+        {
+          "rank": 4,
+          "drug_name": "Sofetabart mipitecan (LY4170156) / Raludotatug deruxtecan",
+          "drug_class": "TOP1i-Payload Surface ADC (Requires Measured FOLR1 / CDH6 RNA)",
+          "door": "DOOR_1",
+          "composite_score": 0.8315,
+          "calibrated_response_prob": 0.0,
+          "h_plus_v2": 0.0,
+          "p_kill_v2": 0.0,
+          "contradiction_score_v2": 0.0,
+          "g_contra_v2": 1.0,
+          "sl_dosage_weights": null
+        }
+      ],
+      "top_609_trials": [
+        {
+          "nct_id": "NCT07213804",
+          "title": "A Two-Part Phase 3 Study of Sofetabart Mipitecan (LY4170156) in Participants With Platinum-Resistant (Part A) and Platinum-Sensitive (Part B) Ovarian Cancer",
+          "match_score": 1.2142,
+          "matched_trial_moa_drivers": []
+        },
+        {
+          "nct_id": "NCT05579366",
+          "title": "Rinatabart Sesutecan (Rina-S, PRO1184, GEN1184) for Advanced Solid Tumors (GCT1184-01/ PRO1184-001)",
+          "match_score": 1.091,
+          "matched_trial_moa_drivers": []
+        }
+      ]
+    }
+  }
+}

@@ -6,6 +6,20 @@
 
 export const AYESHA_BUNDLE_SESSION_MAX_AGE_MS = 10 * 60 * 1000;
 
+/** True when browser has draft CA-125 / HRD / RSS inputs (S23 local preview). */
+export function hasLocalBiomarkerDraft() {
+  try {
+    const ca = localStorage.getItem('ayesha_ca125_history_v1') || '';
+    const hrd = localStorage.getItem('ayesha_hrd_v1') || '';
+    const rss = localStorage.getItem('ayesha_rss_inputs_v1') || '';
+    return Boolean(
+      (ca && ca.length > 2) || (hrd && hrd.length > 2) || (rss && rss.length > 2),
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function fingerprintLocalInputs() {
   try {
     const ca = localStorage.getItem('ayesha_ca125_history_v1') || '';
