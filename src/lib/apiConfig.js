@@ -9,7 +9,7 @@
  *   `localhost` / `127.0.0.1` (so typical `.env.local` still uses the proxy).
  * - In DEV, set `VITE_API_ROOT` to a non-loopback URL to hit a remote API.
  *
- * Production: set `VITE_API_ROOT` in `.env.production` / CI (e.g. Railway URL).
+ * Production: set `VITE_API_ROOT` in `.env.production` / CI (Render backend URL).
  *
  * Usage:
  *   import { API_ROOT, WS_ROOT } from '@/lib/apiConfig';
@@ -19,12 +19,9 @@
 const LOCAL_BACKEND = 'http://localhost:8000';
 const LOCAL_WS = 'ws://localhost:8000';
 
-// Production backend — Railway deployment.
-// This constant is the authoritative fallback when VITE_API_ROOT is unset,
-// missing the https:// prefix, or still pointing at the old Render backend.
-// Update this when the Railway service URL changes.
-const PRODUCTION_BACKEND = 'https://crispro-backend-v2-production.up.railway.app';
-const PRODUCTION_WS = 'https://crispro-backend-v2-production.up.railway.app';
+// Production backend — Render (crispro-backend-v2-e614). Fallback when env is stale/unset.
+const PRODUCTION_BACKEND = 'https://crispro-backend-v2-e614.onrender.com';
+const PRODUCTION_WS = 'https://crispro-backend-v2-e614.onrender.com';
 
 const _rawApi = (import.meta.env.VITE_API_ROOT || '').trim();
 const _rawWs = (import.meta.env.VITE_WS_ROOT || '').trim();
@@ -49,9 +46,12 @@ function isLoopbackUrl(url) {
   }
 }
 
-/** True when URL points at the old Render backend (no longer the active backend). */
+/** True when URL points at retired backends (suspended Render slug or old Railway). */
 function isStaleRenderBackend(url) {
-  return url.includes('crispro-backend-v2.onrender.com');
+  return (
+    url.includes('crispro-backend-v2.onrender.com') ||
+    url.includes('crispro-backend-v2-production.up.railway.app')
+  );
 }
 
 const explicitApi = normaliseUrl(_rawApi);
