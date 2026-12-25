@@ -23,6 +23,7 @@ import EssentialityScoreDisplay from '../ayesha/EssentialityScoreDisplay';
 const CarePlanSection = ({
   result,
   patientProfile,
+  blacklistedDrugs = [],
 }) => {
   if (!result) return null;
 
@@ -45,7 +46,11 @@ const CarePlanSection = ({
       {/* SOC Recommendation - First Priority */}
       {result.soc_recommendation && (
         <Box sx={{ mb: 3 }}>
-          <SOCRecommendationCard {...result.soc_recommendation} />
+          <SOCRecommendationCard
+            {...result.soc_recommendation}
+            blacklistedDrugs={blacklistedDrugs.length ? blacklistedDrugs : (result.blacklisted_drugs || [])}
+            patientProfile={patientProfile}
+          />
         </Box>
       )}
 

@@ -48,6 +48,8 @@ import PartialResultsAlert from '../components/ayesha/PartialResultsAlert';
 import Genomics101Explanations from '../components/ayesha/Genomics101Explanations';
 import CarePlanSummaryStats from '../components/ayesha/CarePlanSummaryStats';
 import VUSResolutionSection from '../components/ayesha/VUSResolutionSection';
+import { useAyeshaTherapyFitBundle } from '../hooks/useAyeshaTherapyFitBundle';
+import { pickBlacklist } from '../lib/therapyFitBundlePickers';
 import TrialsEmptyState from '../components/ayesha/TrialsEmptyState';
 
 // Import REAL patient profile - single source of truth
@@ -75,6 +77,8 @@ export default function AyeshaCompleteCare() {
   // Use real patient profile - no hard-coding
   const [patientProfile] = useState(AYESHA_11_17_25_PROFILE);
   const [provenanceModalOpen, setProvenanceModalOpen] = useState(false);
+  const { data: therapyBundle } = useAyeshaTherapyFitBundle({ level: 'l1', efficacy_mode: 'fast' });
+  const socBlacklist = pickBlacklist(therapyBundle);
 
   // Use custom hook for API orchestration
   const { result, loading, error, generatePlan } = useCompleteCareOrchestrator();
@@ -185,6 +189,8 @@ export default function AyeshaCompleteCare() {
                   patient_fit_score={result.soc_recommendation.patient_fit_score ?? 0.81}
                   patient_fit_confidence={result.soc_recommendation.patient_fit_confidence ?? 0.76}
                   engine_validation_status={result.soc_recommendation.engine_validation_status ?? "wiwfm_validated"}
+                  blacklistedDrugs={result.blacklisted_drugs || socBlacklist}
+                  patientProfile={patientProfile}
                 />
               </Box>
             )}
@@ -275,7 +281,7 @@ export default function AyeshaCompleteCare() {
           {/* Mechanism Map */}
           {result.mechanism_map && (
             <Box sx={{ mb: 3 }}>
-              <MechanismChips mechanismMap={result.mechanism_map} />
+              <MechanismChips mechanism_map={result.mechanism_map} />
             </Box>
           )}
 

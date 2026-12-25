@@ -15,7 +15,8 @@ const OverviewTab = ({
   nextTestRecommender,
   hintTiles,
   mechanismMap,
-  saeFeatures
+  saeFeatures,
+  blacklistedDrugs = [],
 }) => {
   return (
     <Box>
@@ -59,7 +60,11 @@ const OverviewTab = ({
       {/* SOC Recommendation */}
       {socRecommendation && (
         <Box mb={3}>
-          <SOCRecommendationCard {...socRecommendation} />
+          <SOCRecommendationCard
+            {...socRecommendation}
+            blacklistedDrugs={blacklistedDrugs}
+            patientProfile={profile}
+          />
         </Box>
       )}
 

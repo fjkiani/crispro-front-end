@@ -16,7 +16,9 @@ const TreatmentTab = ({
   timingFeatures,
   timingLoading,
   timingError,
-  treatmentHistory
+  treatmentHistory,
+  blacklistedDrugs = [],
+  patientProfile = null,
 }) => {
 
   // Helper to determine if we should show the "treatment naive" alert
@@ -27,7 +29,11 @@ const TreatmentTab = ({
       {/* SOC */}
       {socRecommendation && (
         <Box mb={3}>
-          <SOCRecommendationCard {...socRecommendation} />
+          <SOCRecommendationCard
+            {...socRecommendation}
+            blacklistedDrugs={blacklistedDrugs}
+            patientProfile={patientProfile}
+          />
         </Box>
       )}
 

@@ -106,9 +106,11 @@ const SOCRecommendationCard = ({
 
   const regimenText = formatRegimen();
 
+  const safeRationalePreview = typeof rationale === 'string' ? rationale : (rationale ? JSON.stringify(rationale) : '');
   const bevacHold = detectBevacizumabClinicalHold({
     blacklistedDrugs: blacklisted_drugs.length ? blacklisted_drugs : blacklistedDrugs,
     profile: patientProfile || profile,
+    extraText: `${regimenText} ${safeRationalePreview}`,
   });
   const addonNames = Array.isArray(add_ons)
     ? add_ons.map((a) => String(a?.drug || a?.name || a || '')).join(' ')

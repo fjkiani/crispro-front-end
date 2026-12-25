@@ -3,6 +3,7 @@ import {
     buildAyeshaTherapyFitBundleUrl,
     buildAyeshaTherapyFitDrugUrl,
 } from '../utils/ayeshaApi';
+import { buildTherapyFitLocalRequestBody } from '../lib/ayeshaLocalPatientOverrides';
 
 /**
  * Helper — get auth token from storage.
@@ -42,7 +43,7 @@ const fetchDrugDetail = async (slug) => {
         fetch(buildAyeshaTherapyFitBundleUrl({ level: 'l1', includeSyntheticLethality: false }), {
             method: 'POST',
             headers,
-            body: JSON.stringify({}),
+            body: JSON.stringify(buildTherapyFitLocalRequestBody().body),
         }),
     ]);
 
@@ -62,6 +63,12 @@ const fetchDrugDetail = async (slug) => {
     const allDrugs = l1Bundle?.efficacy?.drugs || [];
     const pathwayScores = l1Bundle?.efficacy?.pathway_scores || {};
     const provenance = l1Bundle?.efficacy?.provenance || {};
+    const blacklisted_drugs = bundleData?.blacklisted_drugs
+        || l1Bundle?.blacklisted_drugs
+        || [];
+    const parp_falsification_gate = bundleData?.parp_falsification_gate
+        || l1Bundle?.parp_falsification_gate
+        || null;
 
     // Find rank (1-indexed)
     const rank = drug
@@ -78,6 +85,8 @@ const fetchDrugDetail = async (slug) => {
         pathwayScores,
         provenance,
         allDrugs,
+        blacklisted_drugs,
+        parp_falsification_gate,
         // Load synthetic lethality separately so it never blocks first paint.
         synthetic_lethality: null,
     };
@@ -97,7 +106,7 @@ const fetchSyntheticLethality = async () => {
         {
             method: 'POST',
             headers,
-            body: JSON.stringify({}),
+            body: JSON.stringify(buildTherapyFitLocalRequestBody().body),
         }
     );
 

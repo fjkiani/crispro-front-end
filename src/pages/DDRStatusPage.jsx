@@ -23,14 +23,15 @@ import DDRMutationSummary from '../components/ddr/DDRMutationSummary';
 import DDRRecommendationsPanel from '../components/ddr/DDRRecommendationsPanel';
 import DDRTreatmentEligibility from '../components/ddr/DDRTreatmentEligibility';
 import { useNavigate } from 'react-router-dom';
-// Optional: Use patient context if available
-// import { usePatient } from '../context/PatientContext';
+import { useAyeshaProfile } from '../hooks/ayesha/useAyeshaProfile';
+import { useAyeshaTherapyFitBundle } from '../hooks/useAyeshaTherapyFitBundle';
+import { pickParpGate } from '../lib/therapyFitBundlePickers';
 
 const DDRStatusPage = () => {
   const { ddrStatus, loading, error, calculateDDRStatus, reset } = useDDRStatus();
-  // Optional: Use patient context if available
-  // const { patientProfile } = usePatient();
-  const patientProfile = null; // Placeholder - can be enabled when PatientContext is available
+  const { profile: patientProfile, tumorContext } = useAyeshaProfile();
+  const { data: therapyBundle } = useAyeshaTherapyFitBundle({ level: 'l1', efficacy_mode: 'fast' });
+  const parpFalsificationGate = pickParpGate(therapyBundle);
   const navigate = useNavigate();
   const [inputMutations, setInputMutations] = useState([]);
 
@@ -167,7 +168,11 @@ const DDRStatusPage = () => {
                 ddrStatus={ddrStatus}
                 onViewTrials={handleViewTrials}
               />
-              <DDRRecommendationsPanel ddrStatus={ddrStatus} />
+              <DDRRecommendationsPanel
+                ddrStatus={ddrStatus}
+                parpFalsificationGate={parpFalsificationGate}
+                tumorContext={tumorContext || patientProfile?.tumor_context}
+              />
             </Grid>
           </Grid>
         </Box>

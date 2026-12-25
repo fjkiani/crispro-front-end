@@ -10,14 +10,16 @@
  * All data sourced from useDrugDetail hook. No hardcoded values.
  * All inline components extracted to drug-detail/ folder.
  */
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Box, Typography, Button, Alert } from '@mui/material';
+import { Box, Typography, Button, Alert, AlertTitle } from '@mui/material';
 import { ThemeProvider, createTheme, useTheme } from '@mui/material/styles';
 import { ArrowBack } from '@mui/icons-material';
 
 import JourneyLayout from '../../../components/ayesha/journey/JourneyLayout';
 import { useDrugDetail } from '../../../hooks/useDrugDetail';
+import { useAyeshaProfile } from '../../../hooks/ayesha/useAyeshaProfile';
+import { getDrugDetailClinicalGate } from '../../../lib/clinicalHoldDisplay';
 
 // ── Drug Detail sub-components ────────────────────────────────────────────────
 import DrugHero from '../../../components/ayesha/drug-detail/DrugHero';
@@ -62,7 +64,16 @@ export default function DrugDetailPage() {
     const navigate = useNavigate();
     const pageTheme = usePageTheme();
 
+    const { profile, tumorContext } = useAyeshaProfile();
     const { data, isLoading, error } = useDrugDetail(slug);
+
+    const clinicalGate = useMemo(() => getDrugDetailClinicalGate({
+        slug,
+        blacklistedDrugs: data?.blacklisted_drugs || [],
+        parpGate: data?.parp_falsification_gate,
+        tumorContext: tumorContext || profile?.tumor_context,
+        profile,
+    }), [slug, data, tumorContext, profile]);
 
     // Derive all display vars from the real hook shape.
     // useDrugDetail returns: { found, drug, rank, totalDrugs, completeness,
@@ -111,6 +122,16 @@ export default function DrugDetailPage() {
 
                     {/* Main content — only when drug exists */}
                     {!isLoading && !error && drug && (
+                        <>
+                            {clinicalGate && (
+                                <Alert
+                                    severity={clinicalGate.severity === 'error' ? 'error' : 'warning'}
+                                    sx={{ mb: 3, borderRadius: 2 }}
+                                >
+                                    <AlertTitle sx={{ fontWeight: 800 }}>{clinicalGate.title}</AlertTitle>
+                                    {clinicalGate.reason}
+                                </Alert>
+                            )}
                         <Box sx={{
                             display: 'flex',
                             flexDirection: { xs: 'column', md: 'row' },
@@ -123,6 +144,7 @@ export default function DrugDetailPage() {
                                     drug={drug}
                                     rank={rank}
                                     totalDrugs={totalDrugs}
+                                    suppressPositive={clinicalGate?.suppressPositive === true}
                                 />
                                 <SignalCards
                                     rationale={rationale}
@@ -165,6 +187,7 @@ export default function DrugDetailPage() {
                                 />
                             </Box>
                         </Box>
+                        </>
                     )}
 
                     {/* Provenance footer */}

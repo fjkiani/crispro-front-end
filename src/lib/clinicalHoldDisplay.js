@@ -9,7 +9,11 @@ function drugNamesFromBlacklist(blacklistedDrugs = []) {
   }).filter(Boolean);
 }
 
-export function detectBevacizumabClinicalHold({ blacklistedDrugs = [], profile = null } = {}) {
+export function detectBevacizumabClinicalHold({
+  blacklistedDrugs = [],
+  profile = null,
+  extraText = '',
+} = {}) {
   const names = drugNamesFromBlacklist(blacklistedDrugs);
   if (names.some((n) => n.includes('bevacizumab') || n.includes('avastin'))) {
     return {
@@ -28,7 +32,83 @@ export function detectBevacizumabClinicalHold({ blacklistedDrugs = [], profile =
       };
     }
   }
+
+  const chartBlob = String(extraText || '').toLowerCase();
+  if (chartBlob.includes('bevacizumab held') || (chartBlob.includes('proteinuria') && chartBlob.includes('bevacizumab'))) {
+    return {
+      held: true,
+      reason: 'Chart documents Bevacizumab hold (proteinuria)',
+    };
+  }
+
   return { held: false, reason: null };
+}
+
+function normalizeDrugSlug(slug) {
+  return (slug || '').toLowerCase().replace(/-/g, ' ').trim();
+}
+
+export function isParpDrugSlug(slug) {
+  return /olaparib|niraparib|rucaparib|talazoparib|veliparib|parp/i.test(normalizeDrugSlug(slug));
+}
+
+export function isBevacDrugSlug(slug) {
+  return /bevacizumab|avastin/i.test(normalizeDrugSlug(slug));
+}
+
+function isDrugBlacklisted(slug, blacklistedDrugs = []) {
+  const name = normalizeDrugSlug(slug).replace(/\s+/g, '');
+  const names = drugNamesFromBlacklist(blacklistedDrugs);
+  return names.some((n) => {
+    const norm = n.replace(/\s+/g, '');
+    return name.includes(norm) || norm.includes(name);
+  });
+}
+
+/**
+ * Cold-refresh drug detail gate — URL slug only, no location.state.
+ */
+export function getDrugDetailClinicalGate({
+  slug,
+  blacklistedDrugs = [],
+  parpGate = null,
+  tumorContext = null,
+  profile = null,
+} = {}) {
+  if (isBevacDrugSlug(slug)) {
+    const hold = detectBevacizumabClinicalHold({ blacklistedDrugs, profile });
+    if (hold.held) {
+      return {
+        severity: 'error',
+        title: 'HELD — BEVACIZUMAB CONTRAINDICATION',
+        reason: hold.reason,
+        suppressPositive: true,
+      };
+    }
+  }
+
+  if (isParpDrugSlug(slug)) {
+    const parp = isParpTherapyBlocked({ parpGate, tumorContext, ddrStatus: null });
+    if (parp.blocked) {
+      return {
+        severity: 'error',
+        title: 'PARP THERAPY BLOCKED',
+        reason: parp.reason,
+        suppressPositive: true,
+      };
+    }
+  }
+
+  if (isDrugBlacklisted(slug, blacklistedDrugs)) {
+    return {
+      severity: 'warning',
+      title: 'THERAPY-FIT BLACKLIST',
+      reason: 'This agent is excluded from bedside/clinical panels for this patient.',
+      suppressPositive: true,
+    };
+  }
+
+  return null;
 }
 
 export function isParpTherapyBlocked({ parpGate, tumorContext, ddrStatus } = {}) {

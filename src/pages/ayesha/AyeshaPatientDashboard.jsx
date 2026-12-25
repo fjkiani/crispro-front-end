@@ -57,6 +57,7 @@ import {
   DrugRecommendationsCard
 } from '../../components/ayesha/twin';
 import { useAyeshaTherapyFitBundle } from '../../hooks/useAyeshaTherapyFitBundle';
+import { pickBlacklist } from '../../lib/therapyFitBundlePickers';
 import WeeklyStrategyLoop from '../../components/ayesha/WeeklyStrategyLoop';
 
 
@@ -120,6 +121,7 @@ const AyeshaPatientDashboard = () => {
 
   // TherapyFit bundle for Weekly Strategy Loop stepper (parallel data source)
   const { data: therapyBundle, isLoading: tbLoading, error: tbError } = useAyeshaTherapyFitBundle({ level: 'l1' });
+  const socBlacklist = pickBlacklist(therapyBundle);
 
   // DDR Status
   const { ddrStatus, loading: ddrLoading, calculateDDRStatus } = useDDRStatus();
@@ -326,7 +328,11 @@ const AyeshaPatientDashboard = () => {
                   </IconButton>
                 </Box>
                 <Collapse in={expandedCards.soc || true}>
-                  <SOCRecommendationCard {...careData.soc_recommendation} />
+                  <SOCRecommendationCard
+                    {...careData.soc_recommendation}
+                    blacklistedDrugs={careData.blacklisted_drugs || socBlacklist}
+                    patientProfile={profile}
+                  />
                 </Collapse>
               </CardContent>
             </InsightCard>

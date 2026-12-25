@@ -11,7 +11,7 @@ import {
 import { Info } from '@mui/icons-material';
 import { explainClinicalBand, explainRuoReason, tierColor } from './explainers';
 
-export default function DrugHero({ drug, rank, totalDrugs }) {
+export default function DrugHero({ drug, rank, totalDrugs, suppressPositive = false }) {
     const band = drug.clinical_band || '';
     const bandInfo = explainClinicalBand(band);
     const effectiveTier = drug.evidence_tier || drug.tier;
@@ -22,7 +22,7 @@ export default function DrugHero({ drug, rank, totalDrugs }) {
     return (
         <Paper sx={{ p: { xs: 3, md: 4 }, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
             {/* Rank context */}
-            {rank != null && totalDrugs != null && (
+            {!suppressPositive && rank != null && totalDrugs != null && (
                 <Chip
                     label={`#${rank} of ${totalDrugs} evaluated`}
                     size="small"
@@ -40,7 +40,7 @@ export default function DrugHero({ drug, rank, totalDrugs }) {
                 {effectiveTier && (
                     <Chip label={effectiveTier} size="small" sx={{ fontWeight: 800, bgcolor: tc.bg, color: tc.fg }} />
                 )}
-                {band && bandInfo && (
+                {!suppressPositive && band && bandInfo && (
                     <Tooltip title={bandInfo.long} arrow>
                         <Chip label={`${band.charAt(0)} — ${bandInfo.short}`} size="small"
                             sx={{ fontWeight: 700, cursor: 'help' }} />
@@ -50,13 +50,13 @@ export default function DrugHero({ drug, rank, totalDrugs }) {
                     <Chip label={moaLabel} size="small" icon={<Box component="span" sx={{ fontSize: '0.8rem' }}>⚗️</Box>}
                         sx={{ fontWeight: 600 }} />
                 )}
-                {(drug.badges || []).map(b => (
+                {!suppressPositive && (drug.badges || []).map(b => (
                     <Chip key={b} label={b} size="small" variant="outlined" sx={{ fontWeight: 600 }} />
                 ))}
             </Box>
 
             {/* Clinical Band callout */}
-            {bandInfo && (
+            {!suppressPositive && bandInfo && (
                 <Box sx={{
                     p: 2, borderRadius: 2, bgcolor: '#f8fafc', border: '1px solid', borderColor: 'divider', mb: 2,
                 }}>

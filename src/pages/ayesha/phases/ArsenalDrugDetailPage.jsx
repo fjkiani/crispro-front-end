@@ -10,6 +10,13 @@
 import React, { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import useRepurposingArsenal from '../../../hooks/ayesha/useRepurposingArsenal';
+import { useAyeshaProfile } from '../../../hooks/ayesha/useAyeshaProfile';
+import { useAyeshaTherapyFitBundle } from '../../../hooks/useAyeshaTherapyFitBundle';
+import {
+  getDrugDetailClinicalGate,
+  isParpTherapyBlocked,
+} from '../../../lib/clinicalHoldDisplay';
+import { pickBlacklist, pickParpGate } from '../../../lib/therapyFitBundlePickers';
 import { colors, radii, spacing, typography } from '../../../components/ayesha/arsenal/arsenalTokens';
 import TargetChips from '../../../components/ayesha/arsenal/TargetChips';
 import EvidenceLinks from '../../../components/ayesha/arsenal/EvidenceLinks';
@@ -44,6 +51,10 @@ export default function ArsenalDrugDetailPage() {
     const { slug } = useParams();
     const navigate = useNavigate();
     const { drugs, loading, error } = useRepurposingArsenal();
+    const { profile, tumorContext } = useAyeshaProfile();
+    const { data: therapyBundle } = useAyeshaTherapyFitBundle({ level: 'l1', efficacy_mode: 'fast' });
+    const blacklistedDrugs = pickBlacklist(therapyBundle);
+    const parpGate = pickParpGate(therapyBundle);
 
     const drug = useMemo(() => {
         if (!drugs?.length || !slug) return null;
@@ -80,6 +91,20 @@ export default function ArsenalDrugDetailPage() {
 
     const evidence = drug.evidence_manifest || {};
 
+    const clinicalGate = getDrugDetailClinicalGate({
+        slug,
+        blacklistedDrugs,
+        parpGate,
+        tumorContext: tumorContext || profile?.tumor_context,
+        profile,
+    });
+    const parpBlock = isParpTherapyBlocked({
+        parpGate,
+        tumorContext: tumorContext || profile?.tumor_context,
+        ddrStatus: null,
+    });
+  const showExploratoryOnly = !clinicalGate && (drug.evidence_tier === 'L3' || drug.ruo_reasons?.length);
+
     return (
         <div style={{ minHeight: '100vh', background: colors.bg, padding: '2rem', fontFamily: "'Inter', -apple-system, sans-serif" }}>
             <div style={{ maxWidth: spacing.detailMax, margin: '0 auto' }}>
@@ -92,6 +117,37 @@ export default function ArsenalDrugDetailPage() {
                 }}>
                     ← Back to Arsenal
                 </button>
+
+                {clinicalGate && (
+                    <div style={{
+                        marginBottom: '1.25rem', padding: '1rem 1.25rem', borderRadius: radii.section,
+                        background: clinicalGate.severity === 'error' ? '#fef2f2' : '#fffbeb',
+                        border: `1px solid ${clinicalGate.severity === 'error' ? '#fca5a5' : '#fcd34d'}`,
+                        color: colors.text,
+                    }}>
+                        <p style={{ margin: 0, fontWeight: 800, fontSize: '0.95rem' }}>{clinicalGate.title}</p>
+                        <p style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: colors.textSec }}>{clinicalGate.reason}</p>
+                    </div>
+                )}
+                {!clinicalGate && parpBlock.blocked && /parp|olaparib/i.test(`${slug} ${drug.name || ''}`) && (
+                    <div style={{
+                        marginBottom: '1.25rem', padding: '1rem 1.25rem', borderRadius: radii.section,
+                        background: '#fef2f2', border: '1px solid #fca5a5',
+                    }}>
+                        <p style={{ margin: 0, fontWeight: 800 }}>PARP / repurposing — genotype gate blocked</p>
+                        <p style={{ margin: '0.35rem 0 0', fontSize: '0.88rem' }}>{parpBlock.reason}</p>
+                    </div>
+                )}
+                {showExploratoryOnly && !clinicalGate && (
+                    <div style={{
+                        marginBottom: '1.25rem', padding: '0.85rem 1.1rem', borderRadius: radii.section,
+                        background: '#f8fafc', border: `1px solid ${colors.border}`,
+                    }}>
+                        <p style={{ margin: 0, fontWeight: 700, fontSize: '0.82rem', color: colors.muted }}>
+                            Exploratory / preclinical repurposing only — not bedside-validated. Cross-check therapy-fit blacklist before action.
+                        </p>
+                    </div>
+                )}
 
                 {/* ═══ SECTION COMPOSITION ═══ */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>

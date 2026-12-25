@@ -47,6 +47,8 @@ import EmptyState from '../components/complete-care/EmptyState';
 // Import main patient profile constant
 import { AYESHA_11_17_25_PROFILE } from '../constants/patients';
 import { API_ROOT } from '../lib/apiConfig';
+import { useAyeshaTherapyFitBundle } from '../hooks/useAyeshaTherapyFitBundle';
+import { pickBlacklist } from '../lib/therapyFitBundlePickers';
 
 /**
  * UniversalCompleteCare - Universal complete care plan page
@@ -65,6 +67,8 @@ export default function UniversalCompleteCare() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [provenanceModalOpen, setProvenanceModalOpen] = useState(false);
+  const { data: therapyBundle } = useAyeshaTherapyFitBundle({ level: 'l1', efficacy_mode: 'fast' });
+  const socBlacklist = pickBlacklist(therapyBundle);
 
   // Load patient profile if patientId provided
   useEffect(() => {
@@ -448,7 +452,11 @@ export default function UniversalCompleteCare() {
           {/* SOC Recommendation */}
           {result.soc_recommendation && (
             <Box mb={3}>
-              <SOCRecommendationCard {...result.soc_recommendation} />
+              <SOCRecommendationCard
+                {...result.soc_recommendation}
+                blacklistedDrugs={result.blacklisted_drugs || socBlacklist}
+                patientProfile={patientProfile}
+              />
             </Box>
           )}
 
