@@ -86,6 +86,10 @@ export default function MetastasisDashboard() {
       <div className="mb-6">
         <RUOLabel />
       </div>
+      <div className="mb-6 rounded-lg border-2 border-amber-500 bg-amber-950/80 px-4 py-3 text-amber-100" role="alert">
+        <p className="text-sm font-extrabold uppercase tracking-wide">Synthetic demo data — not a live patient chart</p>
+        <p className="mt-1 text-sm text-amber-200/90">Variant presets and DEMO_PATIENT payloads are publication demos only.</p>
+      </div>
 
       {/* Header */}
       <div className="mb-8">

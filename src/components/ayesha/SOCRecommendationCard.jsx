@@ -18,8 +18,11 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
+  Alert,
+  AlertTitle,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { detectBevacizumabClinicalHold } from '../../lib/clinicalHoldDisplay';
 
 const SOCRecommendationCard = ({
   regimen,
@@ -35,6 +38,10 @@ const SOCRecommendationCard = ({
   rationale,
   evidence,
   add_ons = [],
+  blacklisted_drugs = [],
+  blacklistedDrugs = [],
+  patientProfile = null,
+  profile = null,
 }) => {
   if (!regimen) return null;
 
@@ -99,6 +106,16 @@ const SOCRecommendationCard = ({
 
   const regimenText = formatRegimen();
 
+  const bevacHold = detectBevacizumabClinicalHold({
+    blacklistedDrugs: blacklisted_drugs.length ? blacklisted_drugs : blacklistedDrugs,
+    profile: patientProfile || profile,
+  });
+  const addonNames = Array.isArray(add_ons)
+    ? add_ons.map((a) => String(a?.drug || a?.name || a || '')).join(' ')
+    : '';
+  const regimenPromotesBevac = /bevacizumab|avastin|15\s*mg\/kg/i.test(`${regimenText} ${addonNames}`);
+  const showBevacHoldBanner = bevacHold.held && regimenPromotesBevac;
+
   // Ensure all props are safe for rendering
   const safeRationale = typeof rationale === 'string' ? rationale : (rationale ? JSON.stringify(rationale) : null);
   const safeEvidence = typeof evidence === 'string' ? evidence : (evidence ? JSON.stringify(evidence) : null);
@@ -117,6 +134,14 @@ const SOCRecommendationCard = ({
           </Typography>
         </Box>
 
+        {showBevacHoldBanner && (
+          <Alert severity="error" sx={{ mb: 2, bgcolor: 'error.dark', color: 'error.contrastText' }}>
+            <AlertTitle sx={{ fontWeight: 800 }}>HELD — PROTEINURIA / CONTRAINDICATION</AlertTitle>
+            Bevacizumab 15 mg/kg must not be shown as NCCN guideline-aligned while on clinical hold.
+            {bevacHold.reason ? ` ${bevacHold.reason}` : ''}
+          </Alert>
+        )}
+
         {/* Regimen */}
         <Box mb={2}>
           <Typography variant="h6" gutterBottom sx={{ wordBreak: 'break-word', fontSize: { xs: '1rem', sm: '1.25rem' } }}>
@@ -132,12 +157,17 @@ const SOCRecommendationCard = ({
                 const drugName = addon?.drug || addon?.name || String(addon);
                 const addonRationale = addon?.rationale || null;
                 const addonEvidence = addon?.evidence || null;
+                const isBevacAddon = /bevacizumab|avastin/i.test(String(drugName));
+                const addonHeld = isBevacAddon && bevacHold.held;
 
                 return (
-                  <Box key={idx} mb={1} sx={{ pl: 2, borderLeft: '2px solid', borderColor: 'primary.main' }}>
+                  <Box key={idx} mb={1} sx={{ pl: 2, borderLeft: '2px solid', borderColor: addonHeld ? 'error.main' : 'primary.main' }}>
                     <Typography variant="body2" fontWeight="bold">
-                      {String(drugName)}
+                      {addonHeld ? `HELD — ${String(drugName)}` : String(drugName)}
                     </Typography>
+                    {addonHeld && (
+                      <Chip label="HELD — PROTEINURIA / CONTRAINDICATION" size="small" color="error" sx={{ mt: 0.5 }} />
+                    )}
                     {addonRationale && (
                       <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
                         {String(addonRationale)}
@@ -172,21 +202,25 @@ const SOCRecommendationCard = ({
               color={guidelineConfidenceColor}
               sx={{ height: 10, borderRadius: 5 }}
             />
-            <Chip
-              label="NCCN Guideline-Aligned"
-              size="small"
-              color="success"
-              sx={{ mt: 1 }}
-            />
+            {!showBevacHoldBanner && (
+              <Chip
+                label="NCCN Guideline-Aligned"
+                size="small"
+                color="success"
+                sx={{ mt: 1 }}
+              />
+            )}
           </Box>
         ) : (
           <Box mb={2}>
-            <Chip
-              label="NCCN Guideline-Aligned"
-              color="success"
-              variant="outlined"
-              size="small"
-            />
+            {!showBevacHoldBanner && (
+              <Chip
+                label="NCCN Guideline-Aligned"
+                color="success"
+                variant="outlined"
+                size="small"
+              />
+            )}
           </Box>
         )}
 

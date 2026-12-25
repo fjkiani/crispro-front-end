@@ -170,7 +170,7 @@ export default function Phase1Profile() {
                 <IntelligenceSection
                     ddrLoading={ddrLoading} ddrStatus={ddrStatus}
                     careData={careData} therapyBundle={therapyBundle}
-                    tbLoading={tbLoading} tbError={tbError}
+                    patientProfile={profile}
                 />
 
                 <Divider sx={{ my: 2, borderColor: 'var(--zeta-rule)' }} />

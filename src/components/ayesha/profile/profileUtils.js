@@ -258,14 +258,19 @@ export function getPrimaryDirective(slResult, resistanceAlert, trialCount, socRe
 
     // 2. Synthetic lethality detected
     if (slResult?.synthetic_lethality_detected) {
+        const slReasoning = [
+            'Double-hit pattern detected in tumor genome',
+            'Pathway-level drug optimization available',
+        ];
+        if (!/parp|olaparib/i.test(slResult.suggested_therapy || slResult.recommended_drug || '')) {
+            slReasoning.splice(1, 0, 'Targeted agent mapping available from live SL bundle');
+        } else {
+            slReasoning.splice(1, 0, 'Confirm PARP eligibility against parp_falsification_gate before acting');
+        }
         return {
             headline: 'EXPLOIT SYNTHETIC LETHALITY',
             subheadline: slResult.double_hit_description || 'Mechanistic vulnerability detected',
-            reasoning: [
-                'Double-hit pattern detected in tumor genome',
-                'PARP inhibitor sensitivity predicted',
-                'Pathway-level drug optimization available',
-            ],
+            reasoning: slReasoning,
             receipts: {
                 level: 'L3',
                 inputs: slResult?.provenance?.inputs || ['SL detection pipeline'],

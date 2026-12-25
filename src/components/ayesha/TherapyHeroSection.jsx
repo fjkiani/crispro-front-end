@@ -5,9 +5,9 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import VerifiedIcon from '@mui/icons-material/Verified';
 
 const STATIC_BACKUP_EXPLANATION = {
-    explanation: "Based on our analysis, Olaparib is highly effective for your tumor type because of the HRD+ biomarker. This drug prevents cancer cells from repairing their DNA, causing them to stop growing, while sparing your healthy cells.",
-    provider: "clinical-static",
-    context: "fallback"
+    explanation: "Personalized explanation unavailable — connect to the live explain service or review Therapy Fit rankings for mechanism-backed rationale.",
+    provider: "unavailable",
+    context: "fail_closed"
 };
 
 const fetchExplanation = async ({ drug, context }) => {

@@ -174,18 +174,6 @@ const KillChainSignal = ({ name, active, description }) => (
 
 const API_BASE = API_ROOT;
 
-// Fallback data if API is unavailable
-const FALLBACK_COHORT = {
-    n_patients: 167,
-    source: 'Leandersson et al. (MITO16a)',
-    group_survival: {
-        group_0: { count: 124, median_pfs_months: 21.9, median_os_months: 29.5 },
-        group_1: { count: 27, median_pfs_months: 16.3, median_os_months: 27.5 },
-        group_2: { count: 16, median_pfs_months: 15.9, median_os_months: 27.2 },
-    },
-    cutoffs: { tf_pct: 15.08, pf: 0.1659 },
-};
-
 const PostDebulkingMRD = () => {
     const hasCA125 = true;
     const hasPanelNGS = true;
@@ -193,6 +181,7 @@ const PostDebulkingMRD = () => {
     const currentMRDGroup = null;
 
     const [cohortSummary, setCohortSummary] = useState(null);
+    const [cohortError, setCohortError] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -201,11 +190,14 @@ const PostDebulkingMRD = () => {
                 const res = await axios.get(`${API_BASE}/api/ayesha/resistance/mrd-cohort`);
                 if (res.data?.available) {
                     setCohortSummary(res.data);
+                    setCohortError(null);
                 } else {
-                    setCohortSummary(FALLBACK_COHORT);
+                    setCohortSummary(null);
+                    setCohortError(res.data?.message || 'MRD cohort summary not available from API');
                 }
-            } catch {
-                setCohortSummary(FALLBACK_COHORT);
+            } catch (err) {
+                setCohortSummary(null);
+                setCohortError(err?.message || 'Failed to load MRD cohort data');
             } finally {
                 setLoading(false);
             }
@@ -219,9 +211,9 @@ const PostDebulkingMRD = () => {
         const key = `group_${g}`;
         return gs[key] || { count: 0, median_pfs_months: null, median_os_months: null };
     };
-    const totalPatients = cohortSummary?.n_patients || 167;
-    const cutoffs = cohortSummary?.cutoffs || { tf_pct: 15.08, pf: 0.1659 };
-    const source = cohortSummary?.source || 'Leandersson et al. (MITO16a)';
+    const totalPatients = cohortSummary?.n_patients ?? null;
+    const cutoffs = cohortSummary?.cutoffs ?? null;
+    const source = cohortSummary?.source ?? null;
 
     return (
         <Box sx={{ minHeight: '100vh', bgcolor: DARK_BG, color: TEXT_BRIGHT, p: { xs: 2, md: 4 } }}>
@@ -240,6 +232,13 @@ const PostDebulkingMRD = () => {
                 </Box>
 
                 {/* Patient-facing summary alert */}
+                {cohortError && !loading && (
+                    <Alert severity="warning" sx={{ mb: 2 }}>
+                        <AlertTitle>Cohort data unavailable</AlertTitle>
+                        {cohortError}
+                    </Alert>
+                )}
+
                 <Alert severity="info" variant="outlined" sx={{
                     mb: 3, bgcolor: '#0d253f', borderColor: '#1565c050',
                     '& .MuiAlert-icon': { color: '#42a5f5' },

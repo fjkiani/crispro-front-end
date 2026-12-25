@@ -444,7 +444,7 @@ export const AYESHA_11_17_25_PROFILE = {
     treatment_line: {
       value: 1, // First-line platinum started Nov 2025
       inferred: false,
-      reason: "Patient reports completing 4 cycles of Carboplatin/Bevacizumab (Last dose 1/27/26)",
+      reason: "Patient reports completing 4 cycles of Carboplatin (Cycles 1–3 with Bevacizumab; Cycle 4 Bevacizumab held due to proteinuria; Last dose 1/27/26)",
       source_files: ["Patient Reported - Feb 2026 Audit"],
     },
     // Note: platinum_response removed - not available in reports and should not be shown as inferred

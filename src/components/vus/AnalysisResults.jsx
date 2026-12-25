@@ -115,26 +115,22 @@ const AnalysisResults = ({
         }
     }, [geneSymbol, hgvsP, activeMutation]);
 
+    const pushAlert = (msg, level) => setAlerts(prev => [...prev, { id: Date.now(), message: msg, level }]);
+
     // --- Effect: Run Efficacy (Manual Trigger) ---
     const runEfficacy = async () => {
         if (!geneSymbol || effBusy) return;
         setEffBusy(true);
         try {
-            // Mock call or real call based on routing
-            // For now just simulate delay or basic fetch
-            await new Promise(r => setTimeout(r, 1000));
-            setEffData({ predicted_percent_efficacy: 85, confidence: 0.9, drug: 'Olaparib' }); // Mock
-            setEffProv({ method: 'Simulated' });
-            setEffOpen(true);
+            setEffData(null);
+            setEffProv(null);
+            pushAlert('Efficacy preview unavailable — live therapy-fit endpoint required for drug ranking.', 'warning');
         } catch (e) {
             console.error(e);
         } finally {
             setEffBusy(false);
         }
     };
-
-    // helper 
-    const pushAlert = (msg, level) => setAlerts(prev => [...prev, { id: Date.now(), message: msg, level }]);
 
     // Check for Ayesha Mode
     const isAyesha = patientId === 'AK' || patientId === 'ayesha_11_17_25' || activeMutation?.patientId === 'AK';

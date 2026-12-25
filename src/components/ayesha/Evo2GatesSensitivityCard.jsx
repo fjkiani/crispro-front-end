@@ -16,23 +16,6 @@ import {
 } from '@mui/material';
 import { Verified, Science, InfoOutlined } from '@mui/icons-material';
 
-// Static fallback for Ayesha's profile (BRCA1, HRD ~42)
-const AYESHA_FALLBACK = {
-    sensitivity_score: 0.95,
-    scenario: 'Classical Synthetic Lethality',
-    scenario_code: 'A_HIGH',
-    confidence: 'HIGH',
-    drivers: ['BRCA1_MUTANT', 'HRD_HIGH'],
-    reasoning:
-        'BRCA1 pathogenic variant disrupts Homologous Recombination (HR). High HRD score confirms HR deficiency. Tumor survival depends entirely on PARP1/2. PARP inhibition collapses the last repair pathway.',
-    clinical_action: 'Proceed with PARP inhibitor. Strong clinical evidence.',
-    survival_reference: {
-        hr: 0.69,
-        os_benefit_months: 20.1,
-        cohort: 'TCGA-OV',
-    },
-};
-
 const SCENARIO_COLOR = {
     A_HIGH: { bar: '#2e7d32', chip: 'success', label: 'HIGH SENSITIVITY' },
     C_PHENOCOPY: { bar: '#f57c00', chip: 'warning', label: 'MODERATE SENSITIVITY' },
@@ -49,7 +32,16 @@ const DRIVER_LABELS = {
 };
 
 const Evo2GatesSensitivityCard = ({ evo2Prediction }) => {
-    const data = evo2Prediction || AYESHA_FALLBACK;
+    if (!evo2Prediction || typeof evo2Prediction !== 'object') {
+        return (
+            <Box sx={{ p: 2, borderRadius: 2, border: '1px dashed', borderColor: 'divider' }}>
+                <Typography variant="body2" color="text.secondary">
+                    PARP sensitivity (Evo2+Gates): <strong>DATA_UNAVAILABLE</strong> — run biomarker / therapy-fit bundle for live scores.
+                </Typography>
+            </Box>
+        );
+    }
+    const data = evo2Prediction;
     const score = data.sensitivity_score ?? 0;
     const pct = Math.round(score * 100);
     const scenarioCode = data.scenario_code || 'D_RESISTANT';

@@ -75,6 +75,10 @@ export default function DosingGuidancePage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Alert severity="error" variant="filled" sx={{ mb: 2 }}>
+        <AlertTitle sx={{ fontWeight: 800 }}>SYNTHETIC DEMO DATA — NOT A LIVE PATIENT CHART</AlertTitle>
+        Demo cases and sample inputs are for RUO training only.
+      </Alert>
       {/* Hero */}
       <Paper elevation={0} sx={{ p: 4, mb: 3, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', color: 'white', borderRadius: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>

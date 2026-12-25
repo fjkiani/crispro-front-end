@@ -116,7 +116,7 @@ const evidenceIntelligence = {
           { method: "AlphaFold 3 Threshold", iPTM: "≥0.30", status: "RNA-DNA APPROPRIATE" }
         ]
       },
-      biotechContext: "DEMO MODE: These are REAL guides from our metastatic cascade publication, structurally validated with AlphaFold 3. We're showing real data, not mocked sequences. The 100% validation rate demonstrates robust multi-modal design pipeline."
+      biotechContext: "DEMO MODE: Publication-grade guide sequences with structural validation receipts — pass rates vary by target and gate; see per-guide provenance (not a single global validation rate)."
     },
   
     // 5. /generate_protein_inhibitor - Novel Drug Evidence

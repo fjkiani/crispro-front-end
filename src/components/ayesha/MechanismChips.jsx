@@ -37,7 +37,7 @@ const AYESHA_STATIC_CHIPS = [
   },
   {
     pathway: 'VEGF', label: 'VEGF +', color: 'warning', status: 'estimated', burden: 0.30,
-    tooltip: 'Peritoneal disease. Moderate angiogenic signal (bevacizumab relevant).'
+    tooltip: 'Peritoneal disease. Moderate angiogenic burden — confirm anti-angiogenic eligibility against current holds and IHC.'
   },
   {
     pathway: 'IO', label: 'IO +', color: 'success', status: 'estimated', burden: 0.40,

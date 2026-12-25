@@ -149,7 +149,7 @@ export const MESSAGES = {
         newQuery: "Enter new query or review current one"
     },
     disclaimers: {
-        vepSimulation: "VEP is based on a MOCK EVO2 SIMULATION.",
+        vepSimulation: "VEP scores require a live Evo2 variant probe — unavailable offline.",
         clinicalDecisions: "Note: These recommendations are simulated. Clinical decisions require expert consultation.",
         researchMode: "Results are research‑mode and cohort‑dependent."
     }

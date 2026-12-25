@@ -6,15 +6,39 @@
 import React from 'react';
 import { Card, CardContent, Typography, Box, List, ListItem, ListItemIcon, ListItemText, Alert, Chip } from '@mui/material';
 import { CheckCircle, Warning, Info } from '@mui/icons-material';
+import { isParpTherapyBlocked } from '../../lib/clinicalHoldDisplay';
 
-const DDRRecommendationsPanel = ({ ddrStatus }) => {
+const DDRRecommendationsPanel = ({ ddrStatus, parpFalsificationGate = null, tumorContext = null }) => {
   if (!ddrStatus) return null;
 
   const status = ddrStatus.DDR_bin_status;
+  const parpBlock = isParpTherapyBlocked({
+    parpGate: parpFalsificationGate,
+    tumorContext,
+    ddrStatus,
+  });
 
   const getRecommendations = (status) => {
     switch (status) {
       case 'DDR_defective':
+        if (parpBlock.blocked) {
+          return {
+            severity: 'warning',
+            title: 'DDR-defective pattern — PARP therapy blocked',
+            recommendations: [
+              {
+                type: 'secondary',
+                text: parpBlock.reason || 'PARP inhibitors are not eligible under current falsification gate',
+                evidence: 'Clinical gate',
+              },
+              {
+                type: 'monitoring',
+                text: 'Review HRD, DNA S3, and therapy-fit blacklist before any PARP discussion',
+                evidence: 'Standard',
+              },
+            ],
+          };
+        }
         return {
           severity: 'success',
           title: 'PARP Inhibitor Eligible',
