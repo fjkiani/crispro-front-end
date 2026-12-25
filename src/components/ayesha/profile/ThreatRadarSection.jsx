@@ -8,9 +8,18 @@ import { Box, Typography, Grid, CircularProgress } from '@mui/material';
 import { Biotech as SLIcon, ShowChart as VelocityIcon, LocalFireDepartment as IOIcon, Shield as ResistanceIcon } from '@mui/icons-material';
 import { ZetaSignalCard } from '../../../pages/ayesha/ZetaDashboardComponents';
 import { getSyntheticLethalitySignal } from '../../../utils/ayesha/syntheticLethalitySignals';
+import {
+    formatCa125RadarState,
+    formatImmuneRadarState,
+    formatResistanceRadarState,
+    formatSlRadarInputs,
+} from './profileUtils';
 
 export default function ThreatRadarSection({ careLoading, slResult, ca125, io, resistance, profile, navigate }) {
     const slSignal = getSyntheticLethalitySignal(slResult);
+    const ca125Radar = formatCa125RadarState({ ca125, profile });
+    const immuneRadar = formatImmuneRadarState({ io, profile });
+    const resistanceRadar = formatResistanceRadarState(resistance);
 
     return (
         <Box sx={{ mt: 3, mb: 3 }}>
@@ -39,7 +48,7 @@ export default function ThreatRadarSection({ careLoading, slResult, ca125, io, r
                             color={slSignal.color}
                             evidenceLevel={slSignal.evidenceLevel}
                             evidenceText={slSignal.text}
-                            inputsUsed={slResult?.provenance ? `SL pipeline (${slResult.provenance.engine || "v1"})` : "SL detection pipeline"}
+                            inputsUsed={formatSlRadarInputs(slResult)}
                             actionLabel="Digital Twin"
                             onAction={() => navigate('/ayesha-digital-twin')}
                         />
@@ -48,13 +57,11 @@ export default function ThreatRadarSection({ careLoading, slResult, ca125, io, r
                         <ZetaSignalCard
                             title="Tumor Velocity"
                             icon={<VelocityIcon fontSize="small" />}
-                            status={ca125?.burden_class || 'UNKNOWN'}
-                            color={ca125?.burden_class === 'EXTENSIVE' ? 'error' : ca125?.burden_class === 'SIGNIFICANT' ? 'warning' : 'success'}
+                            status={ca125Radar.status}
+                            color={ca125Radar.color}
                             evidenceLevel="L2"
-                            evidenceText={ca125?.forecast
-                                ? `Doubling Time: ${ca125.doubling_time || 'N/A'}`
-                                : 'Insufficient Kinetic Data'}
-                            inputsUsed={`CA-125 Series (${profile?.ca125_history?.length || 1} pts)`}
+                            evidenceText={ca125Radar.evidenceText}
+                            inputsUsed={ca125Radar.inputsUsed}
                             actionLabel="View Kinetics"
                             onAction={() => navigate('/ayesha/journey/monitoring')}
                         />
@@ -63,11 +70,11 @@ export default function ThreatRadarSection({ careLoading, slResult, ca125, io, r
                         <ZetaSignalCard
                             title="Immune Profile"
                             icon={<IOIcon fontSize="small" />}
-                            status={io?.eligible ? 'HOT' : 'COLD'}
-                            color={io?.eligible ? 'success' : 'default'}
-                            evidenceLevel={profile?.tumor_context?.biomarkers?.tmb ? 'L2' : 'L1'}
-                            evidenceText={io?.eligible ? 'Immunotherapy Eligible' : 'Low Immune Markers'}
-                            inputsUsed={profile?.tumor_context?.biomarkers?.tmb ? 'TMB available' : 'Markers Missing'}
+                            status={immuneRadar.status}
+                            color={immuneRadar.color}
+                            evidenceLevel={immuneRadar.evidenceLevel}
+                            evidenceText={immuneRadar.evidenceText}
+                            inputsUsed={immuneRadar.inputsUsed}
                             actionLabel="Therapy Fit"
                             onAction={() => navigate('/ayesha/therapy-fit')}
                         />
@@ -76,13 +83,11 @@ export default function ThreatRadarSection({ careLoading, slResult, ca125, io, r
                         <ZetaSignalCard
                             title="Resistance"
                             icon={<ResistanceIcon fontSize="small" />}
-                            status={resistance?.alert_triggered ? 'CRITICAL' : 'LOW'}
-                            color={resistance?.alert_triggered ? 'error' : 'success'}
+                            status={resistanceRadar.status}
+                            color={resistanceRadar.color}
                             evidenceLevel={resistance?.ctdna_trend ? 'L3' : 'L2'}
-                            evidenceText={resistance?.alert_triggered
-                                ? resistance.message
-                                : 'No Overt Resistance'}
-                            inputsUsed={resistance?.provenance ? `Resistance API (${resistance.provenance.engine || "v1"})` : "Resistance metadata"}
+                            evidenceText={resistanceRadar.evidenceText}
+                            inputsUsed={resistanceRadar.inputsUsed}
                             actionLabel="Resistance Lab"
                             onAction={() => navigate('/ayesha/journey/resistance')}
                         />

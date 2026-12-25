@@ -225,7 +225,7 @@ const AyeshaTrialExplorer = () => {
               evidenceText={ca125?.forecast
                 ? `Doubling Time: ${ca125.doubling_time || 'N/A'}`
                 : "Insufficient Kinetic Data"}
-              inputsUsed={`CA-125 Series (${profile.ca125_history?.length || 1} pts)`}
+              inputsUsed={`CA-125 Series (${Array.isArray(profile?.ca125_history) ? profile.ca125_history.length : 0} pts)`}
               actionLabel="View Kinetics"
               onAction={() => navigate('/ayesha')} // Or expand modal
             />

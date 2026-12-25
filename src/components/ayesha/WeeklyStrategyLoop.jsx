@@ -5,7 +5,7 @@
  * 
  * Schema: TherapyFit /analyze bundle (levels.L1.completeness / levels.L1.drugs)
  * Every status badge is deterministic — derived from documented fields only.
- * "Detect" is honestly ⏳ until resistance monitoring is integrated.
+ * "Detect" tracks the same resistance / kill-chain signal as Threat Radar.
  * 
  * Three-state rendering: Loading → Data → Not Available (reason)
  */
@@ -30,6 +30,7 @@ import {
     PlaylistAddCheck as ActIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { deriveWeeklyDetectStep } from './profile/profileUtils';
 
 // Status badge config
 const STATUS_CONFIG = {
@@ -62,7 +63,7 @@ function StatusBadge({ status }) {
  *   bundle.levels.L1.efficacy.drugs — WIWFM rows (preferred)
  *   bundle.levels.L1.drugs — legacy alias
  */
-function deriveStepperState(bundle) {
+function deriveStepperState(bundle, resistance) {
     const L1 = bundle?.levels?.L1;
     const completeness = L1?.completeness ?? {};
     const missing = completeness.missing ?? [];
@@ -81,12 +82,7 @@ function deriveStepperState(bundle) {
                 : `Completeness: ${((completenessScore || 0) * 100).toFixed(0)}%`,
             link: '/ayesha/tests',
         },
-        detect: {
-            status: 'pending',
-            label: 'Resistance monitoring not yet integrated',
-            detail: 'Weekly CA-125 + ctDNA monitoring will enable real-time resistance detection. This module is under development.',
-            link: '/ayesha-digital-twin',
-        },
+        detect: deriveWeeklyDetectStep(resistance),
         decide: {
             status: drugs.length > 0 ? 'complete' : 'pending',
             label: drugs.length > 0
@@ -117,7 +113,7 @@ const STEPS = [
     { key: 'act', icon: <ActIcon />, title: 'Act', subtitle: 'Next steps' },
 ];
 
-export default function WeeklyStrategyLoop({ bundle, bundleLoading, bundleError, dataGaps = [] }) {
+export default function WeeklyStrategyLoop({ bundle, bundleLoading, bundleError, dataGaps = [], resistance = null }) {
     const navigate = useNavigate();
 
     // Three-state: Loading
@@ -149,7 +145,7 @@ export default function WeeklyStrategyLoop({ bundle, bundleLoading, bundleError,
     }
 
     // Three-state: Data
-    const state = deriveStepperState(bundle);
+    const state = deriveStepperState(bundle, resistance);
 
     // Inject dataGaps into Measure and Act steps
     if (dataGaps.length > 0) {

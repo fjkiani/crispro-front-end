@@ -28,6 +28,8 @@ import OpportunityPanel from '../../../components/ayesha/tumor-board/Opportunity
 import EvidenceVault from '../../../components/ayesha/tumor-board/EvidenceVault';
 import ProvenanceSlug from '../../../components/ayesha/shared/ProvenanceSlug';
 import SourceSlug from '../../../components/ayesha/shared/SourceSlug';
+import TherapyFitPartitionedDrugPanels from '../../../components/therapy-fit/TherapyFitPartitionedDrugPanels';
+import { resolveTherapyFitDrugPartition } from '../../../lib/therapyFitDrugPartition';
 
 function TabPanel({ children, value, index, ...other }) {
     return (
@@ -138,7 +140,14 @@ const Phase6Board = () => {
 
     const activeKey = String(level || 'l1').toUpperCase();
     const levelData = bundle?.levels?.[activeKey] || {};
-    const drugs = levelData?.efficacy?.drugs || [];
+    const drugPartition = useMemo(
+        () => resolveTherapyFitDrugPartition(bundle || levelData?.efficacy || {}),
+        [bundle, levelData?.efficacy]
+    );
+    const bedsideDrugs = drugPartition.bedside?.length
+        ? drugPartition.bedside
+        : (levelData?.efficacy?.drugs || []);
+    const drugs = bedsideDrugs;
     const completeness = levelData?.completeness || {};
     const missing = completeness?.missing || [];
     const slPayload = levelData?.synthetic_lethality || bundle?.synthetic_lethality || null;
@@ -313,11 +322,16 @@ const Phase6Board = () => {
                             Treatment rankings are not available right now. The analysis service may be offline.
                         </Alert>
                     ) : (
-                        <DrugRankingPanel
-                            drugs={drugs}
-                            navigateOnCardClick={false}
-                            context={drugRankingContext}
-                        />
+                        <>
+                            {(bundle?.bedside_clinical_drugs || drugPartition.mode === 'partitioned') && (
+                                <TherapyFitPartitionedDrugPanels response={bundle || levelData?.efficacy} />
+                            )}
+                            <DrugRankingPanel
+                                drugs={drugs}
+                                navigateOnCardClick={false}
+                                context={drugRankingContext}
+                            />
+                        </>
                     )}
                     {!isLoading && missing.length > 0 && (
                         <Alert severity="info" sx={{ mt: 2, borderRadius: 2 }}>

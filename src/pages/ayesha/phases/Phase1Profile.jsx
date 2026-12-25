@@ -28,6 +28,7 @@ import { useAyeshaCareData } from '../../../hooks/ayesha/useAyeshaCareData';
 import { useAyeshaTherapyFitBundle } from '../../../hooks/useAyeshaTherapyFitBundle';
 import { useDDRStatus } from '../../../hooks/useDDRStatus';
 import { usePatientStatus } from '../../../hooks/usePatientStatus';
+import { useAyeshaTrials } from '../../../hooks/useAyeshaTrials';
 
 // ── Layout & existing components ────────────────────────────────────────────
 import JourneyLayout from '../../../components/ayesha/journey/JourneyLayout';
@@ -71,7 +72,15 @@ export default function Phase1Profile() {
         include_soc: true, include_io_selection: true,
         skip_synthetic_lethality_parallel: true,
     });
-    const { data: therapyBundle, isLoading: tbLoading, error: tbError } = useAyeshaTherapyFitBundle({ level: 'l1' });
+    const { data: therapyBundle, isLoading: tbLoading, error: tbError } = useAyeshaTherapyFitBundle({
+        level: 'l1',
+        efficacy_mode: 'fast',
+    });
+    const { trials: searchedTrials, isLoading: trialsSearchLoading } = useAyeshaTrials({
+        bundle: therapyBundle,
+        autoFetch: Boolean(therapyBundle),
+        maxResults: 10,
+    });
     const slResult = useMemo(
         () => normalizeTherapyBundleSyntheticLethality(therapyBundle),
         [therapyBundle]
@@ -100,7 +109,7 @@ export default function Phase1Profile() {
     const ca125 = careData?.ca125_intelligence;
     const resistance = careData?.resistance_alert;
     const io = careData?.io_selection;
-    const trials = careData?.trials?.trials || [];
+    const trials = searchedTrials?.length ? searchedTrials : (careData?.trials?.trials || []);
 
     const arsenalCounts = useMemo(() => computeArsenalCounts(drugs), [drugs]);
     const missingFields = useMemo(() => computeMissingFields(profile), [profile]);
@@ -144,12 +153,16 @@ export default function Phase1Profile() {
                     bundle={therapyBundle}
                     bundleLoading={tbLoading}
                     bundleError={tbError}
-                    dataGaps={missingTests || []}
+                    resistance={resistance}
+                    dataGaps={(missingTests || []).map((t) => ({
+                        ...t,
+                        priority: t.urgency === 'high' ? 'HIGH' : 'MEDIUM',
+                    }))}
                 />
 
                 {/* 3. Threat Radar */}
                 <ThreatRadarSection
-                    careLoading={careLoading} slResult={slResult}
+                    careLoading={careLoading || trialsSearchLoading} slResult={slResult}
                     ca125={ca125} io={io} resistance={resistance}
                     profile={profile} navigate={navigate}
                 />
@@ -162,7 +175,7 @@ export default function Phase1Profile() {
 
                 {/* 5. Opportunities */}
                 <OpportunitiesSection
-                    careLoading={careLoading} trials={trials}
+                    careLoading={careLoading || trialsSearchLoading} trials={trials}
                     missingTests={missingTests} navigate={navigate}
                 />
 

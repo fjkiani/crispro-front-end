@@ -45,7 +45,7 @@ async function fetchTumorBoardBundle({
   l3ScenarioId = null,
   includeSyntheticLethality = true,
   ctdnaStatusOverride = null,
-  efficacyMode = 'comprehensive', // 'fast' | 'comprehensive'
+  efficacyMode = 'fast', // aligned with Phase 3 Treatment Fit
 } = {}) {
   const token = getAuthToken();
   const headers = { 'Content-Type': 'application/json' };
@@ -123,7 +123,7 @@ export function useTumorBoardBundle(
     l3ScenarioId = null,
     includeSyntheticLethality = true,
     ctdnaStatusOverride = null,
-    efficacyMode = 'comprehensive',
+    efficacyMode = 'fast',
   } = {},
   options = {}
 ) {

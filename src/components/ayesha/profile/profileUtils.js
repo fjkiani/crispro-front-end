@@ -65,13 +65,172 @@ export function computeArsenalCounts(drugs) {
 
 // ── Missing fields calculator ───────────────────────────────────────────────
 export function computeMissingFields(profile) {
+    return getMissingTests(profile).map((t) => t.name);
+}
+
+/** Canonical missing-test list for Snapshot, Weekly loop, Intel gaps, Next move (single cardinality). */
+export function getMissingTests(profile) {
     if (!profile) return [];
     const tc = profile.tumor_context || {};
-    const fields = [];
-    if (!tc.hrd_score) fields.push('HRD');
-    if (!tc.tmb) fields.push('TMB');
-    if (!profile.labs?.ca125_value) fields.push('CA-125');
-    return fields;
+    const germline = profile.germline || {};
+    const missing = [];
+
+    const hasNGS = !!tc.somatic_mutations?.some((m) => m.genomic_coordinate_hg38);
+    const hasCA125 = !!profile.ca125_value || !!profile.ca125_baseline
+        || (Array.isArray(profile.ca125_history) && profile.ca125_history.length > 0)
+        || !!profile.labs?.ca125_value;
+    const hasHRD = tc.hrd_score != null && tc.hrd_score !== '';
+    const hasTMB = tc.tmb != null || tc.biomarkers?.tmb != null;
+    const hasGermlinePanel = Array.isArray(germline.mutations) && germline.mutations.length > 0;
+
+    if (!hasNGS) {
+        missing.push({
+            name: 'Tumor NGS',
+            urgency: 'high',
+            unlocks: [
+                'Drug Efficacy Predictions (S/P/E)',
+                'Resistance Analysis',
+                'Clinical Trial Matching',
+                'Synthetic Lethality Discovery',
+            ],
+            value: 'Unlocks personalized drug rankings and trial matching based on your specific mutations',
+        });
+    }
+    if (!hasCA125) {
+        missing.push({
+            name: 'CA-125',
+            urgency: 'medium',
+            unlocks: ['Disease Monitoring', 'Response Tracking', 'Progression Alerts'],
+            value: 'Enables automated tracking of treatment response and disease burden',
+        });
+    }
+    if (!hasHRD) {
+        missing.push({
+            name: 'HRD Test',
+            urgency: 'high',
+            unlocks: ['PARP eligibility context', 'Platinum response stratification'],
+            value: 'Homologous recombination deficiency score for DDR-directed therapy context',
+        });
+    }
+    if (!hasTMB) {
+        missing.push({
+            name: 'TMB',
+            urgency: 'medium',
+            unlocks: ['Immunotherapy context', 'IO harm-prevention gates'],
+            value: 'Tumor mutational burden for immune checkpoint context',
+        });
+    }
+    if (!hasGermlinePanel) {
+        missing.push({
+            name: 'Germline Panel',
+            urgency: 'medium',
+            unlocks: ['Heredity risk', 'PARP / DDR genotype context'],
+            value: 'Confirms inherited cancer risk variants (e.g. MBD4, BRCA)',
+        });
+    }
+    return missing;
+}
+
+export function formatResistanceRadarState(resistance) {
+    const triggered = resistance?.alert_triggered === true;
+    return {
+        status: triggered ? 'CRITICAL' : 'LOW',
+        color: triggered ? 'error' : 'success',
+        evidenceText: triggered
+            ? (resistance.message || 'Resistance signal detected')
+            : (resistance?.status_message || resistance?.summary || 'No overt resistance signal'),
+        inputsUsed: resistance?.provenance
+            ? `Resistance API (${resistance.provenance.engine || 'live'})`
+            : 'Kill-chain / resistance bundle',
+    };
+}
+
+export function deriveWeeklyDetectStep(resistance) {
+    const radar = formatResistanceRadarState(resistance);
+    if (!resistance) {
+        return {
+            status: 'pending',
+            label: 'Loading resistance signals…',
+            detail: 'Kill-chain and ctDNA resistance state pending.',
+            link: '/ayesha/journey/resistance',
+        };
+    }
+    if (resistance.alert_triggered) {
+        return {
+            status: 'action',
+            label: radar.evidenceText,
+            detail: radar.inputsUsed,
+            link: '/ayesha/journey/resistance',
+        };
+    }
+    return {
+        status: 'complete',
+        label: radar.evidenceText,
+        detail: radar.inputsUsed,
+        link: '/ayesha/journey/resistance',
+    };
+}
+
+export function formatCa125RadarState({ ca125, profile }) {
+    const count = Array.isArray(profile?.ca125_history) ? profile.ca125_history.length : 0;
+    const hasSeries = count > 0;
+    const burden = hasSeries && ca125?.burden_class ? ca125.burden_class : 'NEEDS DATA';
+    const color = !hasSeries
+        ? 'default'
+        : burden === 'EXTENSIVE'
+            ? 'error'
+            : burden === 'SIGNIFICANT'
+                ? 'warning'
+                : 'success';
+    return {
+        status: burden,
+        color,
+        evidenceText: hasSeries && ca125?.forecast
+            ? `Doubling Time: ${ca125.doubling_time || 'N/A'}`
+            : 'Insufficient kinetic data',
+        inputsUsed: `CA-125 Series (${count} pts)`,
+    };
+}
+
+export function formatImmuneRadarState({ io, profile }) {
+    const bio = profile?.tumor_context?.biomarkers || {};
+    const pdL1Cps = bio.pd_l1_cps ?? bio.PD_L1_CPS;
+    const pdL1Positive = bio.pd_l1_status === 'POSITIVE'
+        || (pdL1Cps != null && Number(pdL1Cps) >= 1);
+    const mmr = bio.mmr_status || bio.MMR;
+    const markerParts = [];
+    if (pdL1Positive) markerParts.push(`PD-L1+ (CPS ${pdL1Cps ?? '—'})`);
+    if (mmr) markerParts.push(`MMR ${mmr}`);
+    if (bio.tmb) markerParts.push(`TMB ${bio.tmb}`);
+
+    const hasMarkers = markerParts.length > 0;
+    const hot = io?.eligible === true || pdL1Positive;
+
+    return {
+        status: hot ? 'HOT' : (hasMarkers ? 'WARM' : 'COLD'),
+        color: hot ? 'success' : (hasMarkers ? 'warning' : 'default'),
+        evidenceText: hot
+            ? 'Immunotherapy eligible (IO bundle)'
+            : (hasMarkers ? markerParts.join(' · ') : 'Low immune markers on chart'),
+        inputsUsed: hasMarkers ? markerParts.join(' · ') : 'Awaiting IHC / NGS immune context',
+        evidenceLevel: bio.tmb ? 'L2' : 'L1',
+    };
+}
+
+export function formatSlRadarInputs(slResult) {
+    if (!slResult || typeof slResult !== 'object') return 'SL bundle pending';
+    const genes = slResult.disrupted_genes
+        || slResult.top_disrupted_genes
+        || slResult.evo2_sequence_disruption?.genes
+        || [];
+    const geneList = Array.isArray(genes) ? genes.map((g) => (typeof g === 'string' ? g : g?.gene)).filter(Boolean) : [];
+    const chunks = [];
+    if (slResult.detection_method) chunks.push(String(slResult.detection_method));
+    if (slResult.disruption_band) chunks.push(`band ${slResult.disruption_band}`);
+    if (geneList.length) chunks.push(geneList.slice(0, 4).join(', '));
+    if (chunks.length) return chunks.join(' · ');
+    if (slResult.provenance?.engine) return `Live SL (${slResult.provenance.engine})`;
+    return 'Live synthetic lethality bundle';
 }
 
 // ── Format biomarker chips ─────────────────────────────────────────────────
@@ -212,10 +371,16 @@ export function normalizeTherapyBundleSyntheticLethality(bundle) {
         bundle.levels?.l1?.synthetic_lethality ||
         null;
     if (!sl || typeof sl !== 'object') return null;
+    const disruptedGenes = sl.disrupted_genes || sl.top_disrupted_genes
+        || sl.evo2_sequence_disruption?.genes || [];
+    const hasDisruptedGenes = Array.isArray(disruptedGenes) && disruptedGenes.length > 0;
     const detected =
         sl.synthetic_lethality_detected === true ||
         sl.synthetic_lethality_detected === 'true' ||
-        sl.detected === true;
+        sl.detected === true ||
+        hasDisruptedGenes ||
+        (sl.evo2_sequence_disruption && typeof sl.evo2_sequence_disruption === 'object'
+            && Object.keys(sl.evo2_sequence_disruption).length > 0);
     const desc =
         sl.double_hit_description ||
         sl.description ||
@@ -230,6 +395,10 @@ export function normalizeTherapyBundleSyntheticLethality(bundle) {
         essential_pathways: Array.isArray(sl.essential_pathways) ? sl.essential_pathways : [],
         recommended_drugs: Array.isArray(sl.recommended_drugs) ? sl.recommended_drugs : [],
         display_recommendations: Array.isArray(sl.display_recommendations) ? sl.display_recommendations : [],
+        detection_method: sl.detection_method,
+        disruption_band: sl.disruption_band,
+        disrupted_genes: hasDisruptedGenes ? disruptedGenes : [],
+        evo2_sequence_disruption: sl.evo2_sequence_disruption,
     };
 }
 
