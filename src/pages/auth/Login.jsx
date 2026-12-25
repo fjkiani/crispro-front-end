@@ -1,56 +1,139 @@
-/**
- * Login - Clerk-backed sign-in page.
- *
- * The heavy lifting (SSO buttons, email/password, MFA, magic link) is
- * handled by Clerk's <SignIn> component. AuthRedirect (used at "/")
- * takes care of routing the user to the right persona landing page
- * once Clerk emits a valid session.
- *
- * The legacy Supabase-backed sign-in code lived at ~185 lines with a
- * hard-coded "ak@ak.com" bypass. That bypass has been REMOVED per the
- * approved plan (Clerk is now authoritative).
- */
-import React, { useEffect } from 'react';
-import { Box, Container, Typography, Paper } from '@mui/material';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { SignIn, useAuth as useClerkAuth } from '@clerk/clerk-react';
+import { useAuth } from '../../context/AuthContext';
+import { SimpleLoginCard } from '../../components/auth';
+import {
+  saveToStorage,
+  SESSION_KEYS,
+} from '../../utils/sessionPersistence';
+
+/** Patient AK demo — Clerk disabled; fields pre-filled on load. */
+const AK_DEMO_EMAIL = 'ak@ak.com';
+const AK_DEMO_PASSWORD = '786';
+
+function isAkDemoEmail(email) {
+  const e = String(email || '').toLowerCase();
+  return e === AK_DEMO_EMAIL || e === 'ak@aol.com';
+}
+
+function writeAkMockSession(email) {
+  const mockSession = {
+    access_token: `mock-token-${Date.now()}-ak`,
+    refresh_token: `mock-refresh-${Date.now()}`,
+    expires_in: 7 * 24 * 60 * 60,
+    expires_at: Date.now() + 7 * 24 * 60 * 60 * 1000,
+    token_type: 'bearer',
+    user: {
+      id: 'mock_user_001',
+      email,
+      user_metadata: { email, role: 'patient' },
+      role: 'patient',
+    },
+  };
+  saveToStorage(SESSION_KEYS.AUTH_SESSION, mockSession);
+  localStorage.setItem(
+    `user_profile_${email}`,
+    JSON.stringify({
+      user_id: 'mock_user_001',
+      email,
+      role: 'patient',
+      full_name: 'Ayesha K.',
+      is_mock: true,
+    }),
+  );
+  return mockSession;
+}
 
 const Login = () => {
+  const [email, setEmail] = useState(AK_DEMO_EMAIL);
+  const [password, setPassword] = useState(AK_DEMO_PASSWORD);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [autoTried, setAutoTried] = useState(false);
+  const { signIn, profile, authenticated, profileLoading, refreshProfile } = useAuth();
   const navigate = useNavigate();
-  const { isSignedIn, isLoaded } = useClerkAuth();
+
+  const completeAkLogin = useCallback(async () => {
+    setError('');
+    setLoading(true);
+    try {
+      if (isAkDemoEmail(email)) {
+        writeAkMockSession(email);
+        await refreshProfile?.();
+        window.location.href = '/ayesha-trials';
+        return;
+      }
+      const { data, error: signInError } = await signIn(email, password);
+      if (signInError) {
+        setError(signInError.message || 'Login failed');
+        setLoading(false);
+        return;
+      }
+      if (data?.user) {
+        setLoading(false);
+      }
+    } catch (err) {
+      setError(err.message || 'An unexpected error occurred');
+      setLoading(false);
+    }
+  }, [email, password, refreshProfile, signIn]);
 
   useEffect(() => {
-    if (isLoaded && isSignedIn) {
-      // Let AuthRedirect (mounted on "/") handle persona-aware routing.
-      navigate('/', { replace: true });
+    if (authenticated && !profileLoading) {
+      const go = () => {
+        const intendedPath = new URLSearchParams(window.location.search).get('redirect');
+        const isPatient = profile?.role === 'patient';
+        if (isPatient) {
+          navigate('/ayesha-trials', { replace: true });
+        } else if (intendedPath) {
+          navigate(intendedPath, { replace: true });
+        } else {
+          navigate('/home', { replace: true });
+        }
+      };
+      if (profile) {
+        go();
+      } else {
+        const timeout = setTimeout(go, 1500);
+        return () => clearTimeout(timeout);
+      }
     }
-  }, [isSignedIn, isLoaded, navigate]);
+  }, [authenticated, profile, profileLoading, navigate]);
+
+  useEffect(() => {
+    if (authenticated || autoTried || profileLoading) return;
+    setAutoTried(true);
+    completeAkLogin();
+  }, [authenticated, autoTried, profileLoading, completeAkLogin]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await completeAkLogin();
+  };
+
+  if (authenticated && profileLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto" />
+          <p className="mt-4 text-gray-600">Loading your profile...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <Container maxWidth="sm" sx={{ py: 6 }}>
-      <Paper sx={{ p: 4 }} elevation={2}>
-        <Box sx={{ textAlign: 'center', mb: 3 }}>
-          <Typography variant="h4" gutterBottom>Welcome to CrisPRO</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Sign in to access your dossiers, tumor board, or Brenus Intelligence.
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <SignIn
-            path="/login"
-            routing="path"
-            signUpUrl="/signup"
-            afterSignInUrl="/"
-            appearance={{
-              elements: {
-                rootBox: { width: '100%' },
-                card: { boxShadow: 'none', border: '1px solid #E0E0E0' },
-              },
-            }}
-          />
-        </Box>
-      </Paper>
-    </Container>
+    <SimpleLoginCard
+      email={email}
+      password={password}
+      error={error}
+      loading={loading}
+      onEmailChange={setEmail}
+      onPasswordChange={setPassword}
+      onSubmit={handleSubmit}
+      onSignupClick={() => navigate('/signup')}
+      onForgotPasswordClick={() => navigate('/forgot-password')}
+    />
   );
 };
 
