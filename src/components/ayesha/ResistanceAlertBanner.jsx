@@ -23,6 +23,7 @@ import {
   Collapse,
 } from '@mui/material';
 import WarningIcon from '@mui/icons-material/Warning';
+import { formatBiomarkerInputLabel } from '../../lib/formatBiomarkerInputLabel';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import { ResistanceAlertSchema } from '../../schemas/cic_v1';
@@ -64,7 +65,7 @@ const ResistanceAlertBanner = ({ resistance_alert }) => {
         <AlertTitle>Resistance Monitoring: Awaiting Baselines</AlertTitle>
         <Typography variant="caption">
           Cannot fully evaluate resistance risk due to missing baseline data:
-          {unknownSignals.map(s => ` ${s.name} (${s.missing_inputs.join(', ')})`).join('; ')}
+          {unknownSignals.map((s) => ` ${s.name} (${(s.missing_inputs || []).map((k) => formatBiomarkerInputLabel(k)).join(', ')})`).join('; ')}
         </Typography>
       </Alert>
     );

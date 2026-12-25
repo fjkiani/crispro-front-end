@@ -83,22 +83,10 @@ export const useAyeshaProfile = () => {
     const chips = [];
     const biomarkers = tumorContext?.biomarkers || {};
 
-    if (disease?.stage) {
-      chips.push({ label: `Stage ${disease.stage}`, color: 'error' });
-    }
-
     if (labs?.ca125_value) {
       chips.push({
         label: `CA-125: ${labs.ca125_value.toLocaleString()} ${labs.ca125_units || 'U/mL'}`,
         color: 'success',
-      });
-    }
-
-    if (germline?.status === 'POSITIVE') {
-      const firstMutation = germline.mutations?.[0];
-      chips.push({
-        label: `Germline: Positive (${firstMutation?.gene || 'MBD4'})`,
-        color: 'error',
       });
     }
 

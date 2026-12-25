@@ -74,7 +74,7 @@ export function getSyntheticLethalitySignal(slResult) {
     status: 'SCANNING',
     color: 'default',
     evidenceLevel: 'L1',
-    text: 'No Mechanistic Vulnerability',
+    text: 'Scanning — no locked SL axis',
     hasCandidate: false,
   };
 }

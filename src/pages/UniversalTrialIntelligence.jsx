@@ -10,6 +10,7 @@
  * 3. Holistic Search - Full SAE + PGx ranking (Premium tier)
  */
 import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import {
   Box,
   Typography,
@@ -117,7 +118,8 @@ const UniversalTrialIntelligence = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [saeVector, setSaeVector] = useState(null);
-  const userTier = 'premium'; // TODO: Get from auth context
+  const { user } = useAuth();
+  const userTier = user?.metadata?.subscription_tier || user?.metadata?.tier || 'standard';
 
   const handleProfileSave = (profile) => {
     setPatientProfile(profile);

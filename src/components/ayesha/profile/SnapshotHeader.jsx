@@ -20,10 +20,23 @@ const HeaderPaper = styled(Paper)(({ theme }) => ({
     boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.04)',
 }));
 
+function pickDisplayStage(editState, disease) {
+    const a = String(editState?.stage || '').trim();
+    const b = String(disease?.stage || '').trim();
+    if (!a && !b) return '';
+    if (a && b) return a.length >= b.length ? a : b;
+    return a || b;
+}
+
 export default function SnapshotHeader({
     profile, disease, germline, editState, tumorContext,
-    formattedChips, signalRows, summary, missingFields, navigate,
+    formattedChips, summary, missingFields, navigate,
 }) {
+    const displayStage = pickDisplayStage(editState, disease);
+    const headerChips = (formattedChips || []).filter(
+        (chip) => !String(chip.label || '').startsWith('Stage ')
+            && !String(chip.label || '').startsWith('Germline:'),
+    );
     const stateLabel = STATE_LABELS[summary?.state_estimate] || 'Baseline — Monitoring';
 
     return (
@@ -41,9 +54,9 @@ export default function SnapshotHeader({
             {/* Biomarker Chips — ALL shown, tightly packed */}
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 2.5 }}>
                 {/* Stage */}
-                {(editState?.stage || disease?.stage) && (
+                {displayStage && (
                     <Chip
-                        label={`Stage ${editState?.stage || disease?.stage}`}
+                        label={`Stage ${displayStage}`}
                         size="small"
                         sx={{ bgcolor: '#e0f2fe', color: '#0369a1', fontWeight: 600, border: '1px solid #bae6fd' }}
                     />
@@ -57,7 +70,7 @@ export default function SnapshotHeader({
                     />
                 )}
                 {/* All biomarker chips from useAyeshaProfile */}
-                {formattedChips.map((chip, i) => (
+                {headerChips.map((chip, i) => (
                     <Chip
                         key={i}
                         label={chip.label}
@@ -92,84 +105,6 @@ export default function SnapshotHeader({
             </Box>
 
             <Divider sx={{ mb: 2 }} />
-
-            {/* ── Kill Chain Engine Lights — 8 signals shown inline ── */}
-            <Box sx={{ mb: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                    <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', letterSpacing: 1, textTransform: 'uppercase' }}>
-                        Cancer Kill Chain Engine Monitor
-                    </Typography>
-                    <Typography
-                        variant="caption"
-                        sx={{ color: '#0d9488', cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
-                        onClick={() => navigate('/ayesha/journey/monitoring')}
-                    >
-                        View full dashboard →
-                    </Typography>
-                </Box>
-                <Box sx={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
-                    gap: 1,
-                }}>
-                    {signalRows.map(sig => {
-                        // UX FIX: amber for NO_DATA instead of grey
-                        const dotColor = sig.state === 'CLEAR' ? '#16a34a'
-                            : sig.state === 'FIRED' ? '#dc2626'
-                                : sig.state === 'MONITORING' ? '#d97706'
-                                    : sig.state === 'BASELINE_NOTED' ? '#2563eb'
-                                        : '#f59e0b'; // amber for NO_DATA
-                        const bgColor = sig.state === 'CLEAR' ? '#f0fdf4'
-                            : sig.state === 'FIRED' ? '#fef2f2'
-                                : sig.state === 'MONITORING' ? '#fffbeb'
-                                    : sig.state === 'BASELINE_NOTED' ? '#eff6ff'
-                                        : '#fffbeb'; // amber-50
-                        const stateText = sig.state === 'CLEAR' ? 'Clear'
-                            : sig.state === 'FIRED' ? 'Alert'
-                                : sig.state === 'MONITORING' ? 'Watching'
-                                    : sig.state === 'BASELINE_NOTED' ? 'Baseline'
-                                        : 'Needs Data'; // not "No Data"
-                        return (
-                            <Paper
-                                key={sig.id}
-                                variant="outlined"
-                                sx={{
-                                    p: '6px 10px',
-                                    borderRadius: '8px',
-                                    bgcolor: bgColor,
-                                    borderColor: `${dotColor}40`,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 0.75,
-                                    cursor: 'pointer',
-                                    transition: 'all 0.15s',
-                                    '&:hover': { boxShadow: `0 0 0 1px ${dotColor}60`, transform: 'translateY(-1px)' },
-                                }}
-                                onClick={() => {
-                                    if (sig.testSlug) navigate(`/ayesha/journey/test/${sig.testSlug}`);
-                                    else navigate('/ayesha/journey/monitoring');
-                                }}
-                            >
-                                <Box
-                                    sx={{
-                                        width: 8, height: 8, borderRadius: '50%',
-                                        bgcolor: dotColor, flexShrink: 0,
-                                        boxShadow: sig.state === 'FIRED' ? `0 0 6px ${dotColor}` : 'none',
-                                    }}
-                                />
-                                <Box sx={{ overflow: 'hidden' }}>
-                                    <Typography variant="caption" sx={{ fontWeight: 600, fontSize: '0.7rem', lineHeight: 1.2, display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                        {sig.name.replace(' Rising', '').replace(' Score Shift', '').replace(' Capacity Shift', '').replace(' / MRD', '').replace(' Activation', '').replace(' (CTR1) Loss', '')}
-                                    </Typography>
-                                    <Typography variant="caption" sx={{ fontSize: '0.6rem', color: 'text.disabled', lineHeight: 1 }}>
-                                        {stateText}
-                                    </Typography>
-                                </Box>
-                            </Paper>
-                        );
-                    })}
-                </Box>
-            </Box>
 
             {/* Completeness row */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>

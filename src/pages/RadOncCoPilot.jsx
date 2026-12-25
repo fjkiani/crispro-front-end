@@ -14,7 +14,7 @@ const RadOncCoPilot = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch('/api/data/radonc_analysis');
+        const response = await fetch('/api/guidance/radonc');
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }

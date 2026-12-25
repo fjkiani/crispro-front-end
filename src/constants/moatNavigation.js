@@ -262,7 +262,7 @@ export const moatNavigationItems = [
     link: '/ayesha/sandbox',
     description: 'Agentic Trial Failure Proof Sandbox',
     color: '#eab308',
-    personas: ['oncologist', 'researcher', 'patient']
+    personas: ['oncologist', 'researcher']
   },
   {
     name: "medical-records",
@@ -347,6 +347,9 @@ export const moatNavigationItems = [
 export const getNavigationForPersona = (persona) => {
   // Default to 'patient' persona — patients only see the 6 journey phases
   const effectivePersona = persona || 'patient';
+  if (effectivePersona === 'patient') {
+    return moatNavigationItems.filter((item) => item.name?.startsWith('journey-'));
+  }
   return moatNavigationItems.filter(item =>
     !item.personas || item.personas.includes(effectivePersona)
   );

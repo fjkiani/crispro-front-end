@@ -6,6 +6,7 @@
  */
 import { SIGNAL_DEFINITIONS } from '../../../constants/kill-chain/signalDefinitions';
 import { getSyntheticLethalityDirective, getSyntheticLethalitySignal } from '../../../utils/ayesha/syntheticLethalitySignals';
+import { formatBiomarkerInputLabels } from '../../../lib/formatBiomarkerInputLabel';
 
 // ── Signal → test slug mapping ──────────────────────────────────────────────
 export const SIGNAL_TEST_SLUG = {
@@ -292,7 +293,8 @@ export function splitActions(actions) {
 }
 
 // ── Build journey cards ─────────────────────────────────────────────────────
-export function buildJourneyCards(summary, arsenalCounts) {
+export function buildJourneyCards(summary, { arsenalCounts, therapyDrugCount = 0 } = {}) {
+    const rankedCount = therapyDrugCount > 0 ? therapyDrugCount : (arsenalCounts?.total || 0);
     return [
         {
             key: 'tests',
@@ -316,7 +318,7 @@ export function buildJourneyCards(summary, arsenalCounts) {
             key: 'treatment',
             icon: '💊',
             title: 'Treatment Fit',
-            desc: `${arsenalCounts.total} drug candidates ranked`,
+            desc: `${rankedCount} drug candidates ranked`,
             route: '/ayesha/journey/treatment',
             cta: 'View rankings',
         },
@@ -468,11 +470,11 @@ export function getPrimaryDirective(slResult, resistanceAlert, trialCount, socRe
             ],
             receipts: {
                 level: 'L1',
-                inputs: [
-                    ...(profile?.tumor_context?.stage ? ['Stage'] : []),
-                    ...(profile?.tumor_context?.histology ? ['Histology'] : []),
-                    ...(profile?.tumor_context?.biomarkers ? Object.keys(profile.tumor_context.biomarkers).map(k => k.toUpperCase()) : []),
-                ].filter(Boolean),
+                inputs: formatBiomarkerInputLabels([
+                    ...(profile?.tumor_context?.stage ? ['STAGE'] : []),
+                    ...(profile?.tumor_context?.histology ? ['HISTOLOGY'] : []),
+                    ...(profile?.tumor_context?.biomarkers ? Object.keys(profile.tumor_context.biomarkers) : []),
+                ]),
                 missing: profile?.tumor_context?.hrd_score ? [] : ['HRD Score'],
             },
             actionLabel: 'VIEW THERAPY FIT',

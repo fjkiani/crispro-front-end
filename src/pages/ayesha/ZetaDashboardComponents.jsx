@@ -25,6 +25,7 @@ import {
     LockOpen as LockOpenIcon,
     ExpandMore as ExpandMoreIcon,
 } from '@mui/icons-material';
+import { formatBiomarkerInputLabels } from '../../lib/formatBiomarkerInputLabel';
 
 // ----------------------------------------------------------------------
 // 1. ZETA SIGNAL CARD (The Radar)
@@ -73,7 +74,19 @@ export const ZetaSignalCard = ({
                         label={status}
                         size="small"
                         color={color}
-                        sx={{ fontWeight: 800, height: 24, fontSize: 'var(--text-xs)', px: 0.5 }}
+                        title={status}
+                        sx={{
+                            fontWeight: 800,
+                            height: 24,
+                            fontSize: '0.65rem',
+                            px: 0.5,
+                            maxWidth: 96,
+                            '& .MuiChip-label': {
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                display: 'block',
+                            },
+                        }}
                     />
                 </Box>
 
@@ -183,7 +196,7 @@ export const ZetaPrimaryDirective = ({
                                 sx={{ borderRadius: 0.5, fontWeight: 800, height: 24, fontSize: 'var(--text-xs)' }}
                             />
                             <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'var(--text-xs)' }}>
-                                <strong>INPUTS USED:</strong> {receipts.inputs.join(', ')}
+                                <strong>INPUTS USED:</strong> {formatBiomarkerInputLabels(receipts.inputs).join(', ')}
                             </Typography>
                             {receipts.missing?.length > 0 && (
                                 <Typography variant="caption" color="error.main" sx={{ fontWeight: 700, fontSize: 'var(--text-xs)' }}>

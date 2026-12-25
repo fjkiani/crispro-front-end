@@ -22,7 +22,9 @@ export const coreRoutes = [
   <Route key="profile" path="/profile" element={<Profile />} />,
   <Route key="onboarding" path="/onboarding" element={<Onboarding />} />,
   <Route key="dashboard" path="/dashboard" element={<DoctorDashboard />} />,
-  <Route key="workload-dashboard" path="/workload-dashboard" element={<FollowUpTaskBoard />} />,
+  ...(import.meta.env.DEV
+    ? [<Route key="workload-dashboard" path="/workload-dashboard" element={<FollowUpTaskBoard />} />]
+    : []),
   <Route key="medical-records" path="/medical-records" element={<MedicalRecords />} />,
   <Route 
     key="medical-records-detail" 

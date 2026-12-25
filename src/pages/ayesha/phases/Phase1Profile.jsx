@@ -31,6 +31,7 @@ import { usePatientStatus } from '../../../hooks/usePatientStatus';
 import { useAyeshaTrials } from '../../../hooks/useAyeshaTrials';
 
 // ── Layout & existing components ────────────────────────────────────────────
+import '../../../components/ayesha/command-center/commandCenter.css';
 import JourneyLayout from '../../../components/ayesha/journey/JourneyLayout';
 import NextMovePanel from '../../../components/ayesha/command-center/NextMovePanel';
 import SignalTeaser from '../../../components/ayesha/command-center/SignalTeaser';
@@ -116,7 +117,13 @@ export default function Phase1Profile() {
     const signalRows = useMemo(() => buildSignalRows(signals), [signals]);
     const signalCounts = useMemo(() => computeSignalCounts(signals), [signals]);
     const { clinical: clinicalActions, data: dataActions } = useMemo(() => splitActions(actions), [actions]);
-    const journeyCards = useMemo(() => buildJourneyCards(summary, arsenalCounts), [summary, arsenalCounts]);
+    const journeyCards = useMemo(
+        () => buildJourneyCards(summary, {
+            arsenalCounts,
+            therapyDrugCount: therapyBundle?.levels?.L1?.efficacy?.drugs?.length || 0,
+        }),
+        [summary, arsenalCounts, therapyBundle],
+    );
     const formattedChips = useMemo(() => formatBiomarkerChips(biomarkerChips), [biomarkerChips]);
     const directive = useMemo(() =>
         getPrimaryDirective(slResult, resistance, trials.length, careData?.soc_recommendation, profile),
@@ -144,7 +151,7 @@ export default function Phase1Profile() {
                 <SnapshotHeader
                     profile={profile} disease={disease} germline={germline}
                     editState={editState} tumorContext={tumorContext}
-                    formattedChips={formattedChips} signalRows={signalRows}
+                    formattedChips={formattedChips}
                     summary={summary} missingFields={missingFields} navigate={navigate}
                 />
 
