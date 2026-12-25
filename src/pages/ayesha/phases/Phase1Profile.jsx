@@ -37,8 +37,9 @@ import NextMovePanel from '../../../components/ayesha/command-center/NextMovePan
 import SignalTeaser from '../../../components/ayesha/command-center/SignalTeaser';
 import JourneyCards from '../../../components/ayesha/command-center/JourneyCards';
 import WeeklyStrategyLoop from '../../../components/ayesha/WeeklyStrategyLoop';
-import CA125EntryForm from '../../../components/ayesha/CA125EntryForm';
+import CA125EntryForm from '../../../components/ayesha/inputs/CA125EntryForm';
 import HRDEntryForm from '../../../components/ayesha/inputs/HRDEntryForm';
+import { useAyeshaLocalPatientEntryHandlers } from '../../../hooks/ayesha/useAyeshaLocalPatientEntryHandlers';
 
 // ── Decomposed components ───────────────────────────────────────────────────
 import SnapshotHeader from '../../../components/ayesha/profile/SnapshotHeader';
@@ -65,6 +66,7 @@ export default function Phase1Profile() {
     const { drugs } = useRepurposingArsenal();
     const { signals, summary, actions, geneCoverage } = useKillChainSignals();
     const { editState } = useProfileEditor();
+    const { onCA125Save, onHRDSave } = useAyeshaLocalPatientEntryHandlers();
 
     // ── Data hooks ──────────────────────────────────────────────────────────
     const { result: careData, loading: careLoading } = useAyeshaCareData({
@@ -131,13 +133,13 @@ export default function Phase1Profile() {
 
     // ── Entry forms ─────────────────────────────────────────────────────────
     const entryForms = {
-        CA125_RISING: <CA125EntryForm />,
-        HRD_SHIFT: <HRDEntryForm />,
-        HRD_BASELINE: <HRDEntryForm />,
+        CA125_RISING: <CA125EntryForm onSave={onCA125Save} />,
+        HRD_SHIFT: <HRDEntryForm onSave={onHRDSave} currentValue={tumorContext?.hrd_score} />,
+        HRD_BASELINE: <HRDEntryForm onSave={onHRDSave} currentValue={tumorContext?.hrd_score} />,
     };
     const dataActionsWithForms = dataActions.map(a => {
-        if (a.label?.includes('CA-125')) return { ...a, entryForm: <CA125EntryForm /> };
-        if (a.label?.includes('HRD')) return { ...a, entryForm: <HRDEntryForm /> };
+        if (a.label?.includes('CA-125')) return { ...a, entryForm: <CA125EntryForm onSave={onCA125Save} /> };
+        if (a.label?.includes('HRD')) return { ...a, entryForm: <HRDEntryForm onSave={onHRDSave} currentValue={tumorContext?.hrd_score} /> };
         return a;
     });
 

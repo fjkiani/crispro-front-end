@@ -28,7 +28,7 @@ export const LIGHT_STATES = {
 export const SIGNAL_DEFINITIONS = {
     CA125_RISING: {
         id: 'CA125_RISING',
-        slug: 'ca-125',                          // → /ayesha/tests/ca-125
+        slug: 'ca125_kinetics',                  // → /ayesha/journey/test/ca125_kinetics
         name: 'CA-125 Rising',
         shortName: 'CA-125',
         type: 'ACTIVE',
@@ -53,7 +53,7 @@ export const SIGNAL_DEFINITIONS = {
     },
     REPAIR_SHIFT: {
         id: 'REPAIR_SHIFT',
-        slug: 'rad51',                           // → /ayesha/tests/rad51
+        slug: 'repair_capacity',                 // → /ayesha/journey/test/repair_capacity
         name: 'Repair Capacity Shift',
         shortName: 'Repair',
         type: 'ACTIVE',
@@ -66,7 +66,7 @@ export const SIGNAL_DEFINITIONS = {
     },
     CTDNA_MRD: {
         id: 'CTDNA_MRD',
-        slug: 'ctdna',                           // → /ayesha/tests/ctdna
+        slug: 'ctdna_mrd',                       // → /ayesha/journey/monitor/ctdna_mrd
         name: 'ctDNA / MRD',
         shortName: 'ctDNA',
         type: 'ACTIVE',

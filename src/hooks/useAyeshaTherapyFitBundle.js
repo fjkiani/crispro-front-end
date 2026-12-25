@@ -11,6 +11,7 @@ import {
   writePersistedBundle,
 } from '../utils/ayeshaBundleSessionPersistence';
 import { getAuthToken } from '../utils/sessionPersistence';
+import { buildTherapyFitLocalRequestBody } from '../lib/ayeshaLocalPatientOverrides';
 
 const THERAPY_FIT_BUNDLE_STORAGE_PREFIX = 'therapy_fit_bundle_v1:';
 
@@ -49,7 +50,7 @@ const fetchStrictBundle = async ({ level = 'all', scenario_id = null, l3_scenari
     }), {
       method: 'POST',
       headers,
-      body: JSON.stringify({})
+      body: JSON.stringify(buildTherapyFitLocalRequestBody().body),
     }),
     fetch(getAyeshaTherapyFitScenariosUrl(), { headers })
   ]);

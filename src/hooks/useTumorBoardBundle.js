@@ -19,25 +19,7 @@ const getAuthToken = () => {
   return null;
 };
 
-// ─── localStorage helpers (canonical keys, mirrors DataEntryPanel exports) ────
-function readCA125History() {
-  try {
-    const raw = localStorage.getItem('ayesha_ca125_history_v1');
-    const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) && arr.length > 0 ? arr : null;
-  } catch { return null; }
-}
-
-function readHRD() {
-  try { return JSON.parse(localStorage.getItem('ayesha_hrd_v1') || 'null'); }
-  catch { return null; }
-}
-
-function readRSSInputs() {
-  // Written by RSSEntryForm.jsx under key 'ayesha_rss_inputs_v1'
-  try { return JSON.parse(localStorage.getItem('ayesha_rss_inputs_v1') || 'null'); }
-  catch { return null; }
-}
+import { buildTherapyFitLocalRequestBody } from '../lib/ayeshaLocalPatientOverrides';
 
 async function fetchTumorBoardBundle({
   level = 'l1',
@@ -54,37 +36,7 @@ async function fetchTumorBoardBundle({
   // Read locally-stored patient data and attach to request body.
   // Backend expects these in tumor_context_additions or directly in the body.
   // Fields are optional — only attach when present to avoid polluting baseline.
-  const ca125History = readCA125History();
-  const hrdEntry = readHRD();
-  const body = {};
-  const localSources = [];
-  if (ca125History) {
-    body.ca125_history = ca125History;
-    // Most recent value as single-reading shortcut
-    const last = ca125History[ca125History.length - 1];
-    if (last?.value) {
-      body.ca125_value = last.value;
-      body.ca125_date = last.date;
-    }
-    localSources.push('ca125_history');
-  }
-  if (hrdEntry?.hrd_score != null) {
-    body.hrd_score = hrdEntry.hrd_score;
-    body.hrd_status = hrdEntry.hrd_status;
-    localSources.push('hrd');
-  }
-
-  // Replication Stress Score inputs — enables 8th vector axis (PMID 34552099)
-  const rssInputs = readRSSInputs();
-  if (rssInputs && Object.keys(rssInputs).length > 0) {
-    body.rss_inputs = rssInputs;
-    localSources.push('rss');
-  }
-
-  // Tag the request with local-data provenance so the UI can label it honestly
-  if (localSources.length > 0) {
-    body._local_data_sources = localSources;
-  }
+  const { body } = buildTherapyFitLocalRequestBody();
 
   const [bundleRes, scenariosRes] = await Promise.all([
     fetch(buildAyeshaTherapyFitBundleUrl({

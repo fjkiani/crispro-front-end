@@ -27,37 +27,16 @@ import CA125HistoryList from './CA125HistoryList';
 import HRDEntryForm from './HRDEntryForm';
 import RSSEntryForm from './RSSEntryForm';
 
-// ─── localStorage helpers ─────────────────────────────────────────────────────
-const CA125_KEY = 'ayesha_ca125_history_v1';
-const HRD_KEY = 'ayesha_hrd_v1';
-export const RSS_KEY = 'ayesha_rss_inputs_v1';
+import {
+    loadCA125History,
+    saveCA125History,
+    loadHRD,
+    saveHRD,
+    loadRSSInputs,
+    RSS_KEY,
+} from '../../../lib/ayeshaLocalPatientOverrides';
 
-export function loadRSSInputs() {
-    try { return JSON.parse(localStorage.getItem(RSS_KEY) || 'null'); }
-    catch { return null; }
-}
-
-export function loadCA125History() {
-    try {
-        const raw = localStorage.getItem(CA125_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-    } catch { return []; }
-}
-
-export function saveCA125History(history) {
-    const sorted = [...history].sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    localStorage.setItem(CA125_KEY, JSON.stringify(sorted));
-}
-
-export function loadHRD() {
-    try { return JSON.parse(localStorage.getItem(HRD_KEY) || 'null'); }
-    catch { return null; }
-}
-
-export function saveHRD(entry) {
-    localStorage.setItem(HRD_KEY, JSON.stringify(entry));
-}
+export { RSS_KEY, loadRSSInputs, loadCA125History, saveCA125History, loadHRD, saveHRD };
 
 // ─── Section card wrapper ─────────────────────────────────────────────────────
 function SectionCard({ icon: Icon, iconColor, title, badge, badgeColor, children, defaultOpen = false, unlocks, done }) {

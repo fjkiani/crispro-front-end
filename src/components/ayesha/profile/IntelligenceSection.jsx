@@ -9,22 +9,7 @@ import { DDRStatusCard } from '../../ddr';
 import DDRRecommendationsPanel from '../../ddr/DDRRecommendationsPanel';
 import SOCRecommendationCard from '../SOCRecommendationCard';
 import { isParpTherapyBlocked } from '../../../lib/clinicalHoldDisplay';
-
-function pickParpGate(therapyBundle) {
-  if (!therapyBundle || typeof therapyBundle !== 'object') return null;
-  return therapyBundle.parp_falsification_gate
-    || therapyBundle?.levels?.L1?.parp_falsification_gate
-    || therapyBundle?.levels?.l1?.parp_falsification_gate
-    || null;
-}
-
-function pickBlacklist(therapyBundle) {
-  if (!therapyBundle || typeof therapyBundle !== 'object') return [];
-  return therapyBundle.blacklisted_drugs
-    || therapyBundle?.levels?.L1?.blacklisted_drugs
-    || therapyBundle?.levels?.l1?.blacklisted_drugs
-    || [];
-}
+import { pickBlacklist, pickParpGate } from '../../../lib/therapyFitBundlePickers';
 
 export default function IntelligenceSection({
     ddrLoading, ddrStatus, careData, therapyBundle, patientProfile,

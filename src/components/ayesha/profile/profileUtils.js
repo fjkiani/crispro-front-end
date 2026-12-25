@@ -10,9 +10,9 @@ import { formatBiomarkerInputLabels } from '../../../lib/formatBiomarkerInputLab
 
 // ── Signal → test slug mapping ──────────────────────────────────────────────
 export const SIGNAL_TEST_SLUG = {
-    REPAIR_SHIFT: 'hr_proficiency',
+    REPAIR_SHIFT: 'repair_capacity',
     CTDNA_MRD: 'ctdna_mrd',
-    SLC31A1_LOSS: 'rnaseq_expression',
+    SLC31A1_LOSS: 'rna_expression',
     SLFN11_PRIOR: 'slfn11_methylation',
 };
 
