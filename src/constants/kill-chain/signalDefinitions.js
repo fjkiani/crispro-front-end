@@ -78,7 +78,7 @@ export const SIGNAL_DEFINITIONS = {
     },
     NRF2_ACTIVATION: {
         id: 'NRF2_ACTIVATION',
-        slug: 'somatic-ngs',                     // → /ayesha/tests/somatic-ngs
+        slug: 'nrf2_pathway',                    // → /ayesha/journey/test/nrf2_pathway
         name: 'NRF2 Activation',
         shortName: 'NRF2',
         type: 'ACTIVE',
@@ -91,7 +91,7 @@ export const SIGNAL_DEFINITIONS = {
     },
     SLC31A1_LOSS: {
         id: 'SLC31A1_LOSS',
-        slug: 'rna-seq',                         // → /ayesha/tests/rna-seq
+        slug: 'rna_expression',                  // → /ayesha/journey/test/rna_expression
         name: 'SLC31A1 (CTR1) Loss',
         shortName: 'SLC31A1',
         type: 'ACTIVE',
@@ -117,7 +117,7 @@ export const SIGNAL_DEFINITIONS = {
     },
     SLFN11_PRIOR: {
         id: 'SLFN11_PRIOR',
-        slug: 'methylation',                     // → /ayesha/tests/methylation
+        slug: 'slfn11_methylation',              // → /ayesha/journey/test/slfn11_methylation
         name: 'SLFN11 Silencing',
         shortName: 'SLFN11',
         type: 'BASELINE',

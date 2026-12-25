@@ -4,6 +4,9 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { CLINICAL_TEST_REGISTRY } from '../constants/clinicalTestRegistry';
+import { SIGNAL_DEFINITIONS } from '../constants/kill-chain/signalDefinitions';
+import { SIGNAL_TEST_SLUG } from '../components/ayesha/profile/profileUtils';
 
 const SRC_ROOT = join(process.cwd(), 'src');
 
@@ -55,5 +58,17 @@ describe('antiLandmineGuard', () => {
     }
 
     expect(violations).toEqual([]);
+  });
+
+  it('emits only registry-backed test/monitor slugs from kill-chain maps', () => {
+    const emitted = new Set();
+    for (const [id, def] of Object.entries(SIGNAL_DEFINITIONS)) {
+      const mapped = SIGNAL_TEST_SLUG[id];
+      if (mapped) emitted.add(mapped);
+      else if (def?.slug) emitted.add(def.slug);
+    }
+
+    const missing = [...emitted].filter((slug) => !CLINICAL_TEST_REGISTRY[slug]);
+    expect(missing).toEqual([]);
   });
 });
