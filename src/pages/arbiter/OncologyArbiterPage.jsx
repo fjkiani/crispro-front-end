@@ -28,7 +28,8 @@ export default function OncologyArbiterPage() {
     patientId: patient?.patient_id || 'AK',
     biomarkers: profile?.tumor_context?.biomarkers,
     tumor_context: profile?.tumor_context,
-    germline_variants: profile?.germline_variants,
+    germline: profile?.germline,
+    germline_variants: profile?.germline_variants || profile?.germline?.mutations,
     treatment_history: patient?.treatment_history,
     disease: profile?.disease,
   }), [profile, patient]);
@@ -100,7 +101,7 @@ export default function OncologyArbiterPage() {
               onMansError={setMansError}
             />
           )}
-          {tab === 1 && <ArbiterTab2Evo2Sl chart={chart} />}
+          {tab === 1 && <ArbiterTab2Evo2Sl chart={chart} mansCooperVariants={mansCache?.cooper2026_variants} />}
           {tab === 2 && <ArbiterTab3Mans patientId={patientId} cachedMans={mansCache} />}
           {tab === 3 && (
             <ArbiterTab4Therapy

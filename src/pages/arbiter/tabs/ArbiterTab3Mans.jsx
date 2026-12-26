@@ -12,6 +12,8 @@ export default function ArbiterTab3Mans({ patientId, cachedMans }) {
   const [loading, setLoading] = useState(!cachedMans);
   const [forkFilter, setForkFilter] = useState('');
   const [lineFilter, setLineFilter] = useState('');
+  const [priorFilter, setPriorFilter] = useState('');
+  const [tmnFilter, setTmnFilter] = useState('');
 
   useEffect(() => {
     if (cachedMans) {
@@ -46,6 +48,8 @@ export default function ArbiterTab3Mans({ patientId, cachedMans }) {
   const filteredTrials = trials.filter((t) => {
     if (forkFilter && t.fork_bucket !== forkFilter) return false;
     if (lineFilter && t.disease_line !== lineFilter) return false;
+    if (priorFilter && t.prior_malignancy_tier !== priorFilter) return false;
+    if (tmnFilter && t.t_mn_status !== tmnFilter) return false;
     return true;
   });
 
@@ -69,6 +73,11 @@ export default function ArbiterTab3Mans({ patientId, cachedMans }) {
       <Typography variant="body2">
         {mans.beataml_priming?.composite_label || DATA_UNAVAILABLE}
       </Typography>
+      {Array.isArray(mans.cooper2026_variants) && (
+        <Typography variant="caption" data-testid="mans-cooper2026-count">
+          cooper2026_variants: {mans.cooper2026_variants.length}
+        </Typography>
+      )}
 
       <Typography variant="subtitle2">World MBD4-AML cases</Typography>
       <Table size="small">
@@ -80,8 +89,8 @@ export default function ArbiterTab3Mans({ patientId, cachedMans }) {
         </TableHead>
         <TableBody>
           {(Array.isArray(worldRows) ? worldRows : []).slice(0, 9).map((row, i) => (
-            <TableRow key={row.case_id || i}>
-              <TableCell>{row.case_id || row.label || '—'}</TableCell>
+            <TableRow key={row.case_label || row.case_id || i}>
+              <TableCell>{row.case_label || row.case_id || row.label || '—'}</TableCell>
               <TableCell>{row.data_completeness ?? DATA_UNAVAILABLE}</TableCell>
             </TableRow>
           ))}
@@ -93,7 +102,13 @@ export default function ArbiterTab3Mans({ patientId, cachedMans }) {
       </Typography>
       <Stack direction="row" spacing={1} flexWrap="wrap">
         {Object.entries(counts.fork_bucket || {}).map(([k, v]) => (
-          <Chip key={k} label={`${k}: ${v}`} size="small" onClick={() => setForkFilter(k)} />
+          <Chip key={`fork-${k}`} label={`fork_bucket ${k}: ${v}`} size="small" onClick={() => setForkFilter(k)} />
+        ))}
+        {Object.entries(counts.prior_malignancy_tier || {}).map(([k, v]) => (
+          <Chip key={`prior-${k}`} label={`prior_malignancy_tier ${k}: ${v}`} size="small" onClick={() => setPriorFilter(k)} />
+        ))}
+        {Object.entries(counts.t_mn_status || {}).map(([k, v]) => (
+          <Chip key={`tmn-${k}`} label={`t_mn_status ${k}: ${v}`} size="small" onClick={() => setTmnFilter(k)} />
         ))}
       </Stack>
       <FormControl size="small" sx={{ minWidth: 160 }}>
@@ -116,6 +131,9 @@ export default function ArbiterTab3Mans({ patientId, cachedMans }) {
           </Box>
           <Typography variant="caption" display="block">
             targets: {(t.molecular_targets || []).join(', ') || DATA_UNAVAILABLE}
+          </Typography>
+          <Typography variant="caption" display="block">
+            institution_tags: {(t.institution_tags || []).join(', ') || DATA_UNAVAILABLE} · snapshot_utc: {t.snapshot_utc || DATA_UNAVAILABLE} · source: {t.source || DATA_UNAVAILABLE}
           </Typography>
         </Box>
       ))}

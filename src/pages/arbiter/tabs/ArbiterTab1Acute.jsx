@@ -63,6 +63,8 @@ export default function ArbiterTab1Acute({
   const holds = acuteHoldPills(chart, clinicalState);
   const dossier = mans?.world_mbd4_aml_dossier;
   const paywalled = dossier?.paywalled_pmids;
+  const donorSafeguard = dossier?.donor_testing_safeguard;
+  const cooperN = Array.isArray(mans?.cooper2026_variants) ? mans.cooper2026_variants.length : null;
 
   if (loading) {
     return (
@@ -118,7 +120,9 @@ export default function ArbiterTab1Acute({
         <Typography variant="subtitle1" fontWeight={700}>BMT Donor Safeguard</Typography>
         {dossier ? (
           <>
-            <Typography variant="body2">Cooper 2026 Cases 1/2A/2B · Palles 2022 · monoallelic-donor evidence gap</Typography>
+            <Typography variant="body2">
+              {typeof donorSafeguard === 'string' ? donorSafeguard : (donorSafeguard?.headline || 'donor_testing_safeguard')} · cooper2026_variants: {cooperN ?? DATA_UNAVAILABLE}
+            </Typography>
             <Typography variant="caption" display="block">
               paywalled_pmids: {Array.isArray(paywalled) ? paywalled.length : DATA_UNAVAILABLE}
             </Typography>
@@ -146,6 +150,12 @@ function guardclinical_hma(mans) {
     <Alert severity="warning" data-testid="hma-ven-guardrail">
       clinical_hma_ven_os_validated: {String(guard.clinical_hma_ven_os_validated)}
       {guard.hsct_bias_warning ? ` — ${guard.hsct_bias_warning}` : ''}
+      {Array.isArray(guard.absent_drugs) && guard.absent_drugs.length > 0
+        ? ` · absent_drugs: ${guard.absent_drugs.join(', ')}`
+        : ''}
+      {Array.isArray(guard.items) && guard.items.length > 0
+        ? ` · scope_guardrails.items: ${guard.items.length}`
+        : ''}
     </Alert>
   );
 }

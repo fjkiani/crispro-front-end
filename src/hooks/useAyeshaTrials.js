@@ -87,11 +87,14 @@ export function useAyeshaTrials({
                 stage: tc.stage || null,
                 treatment_line: treatmentLine,
                 germline_status: tc.germline_status || null,
-                location_state: null,
                 max_results: maxResults,
                 tumor_context: tc,
                 sae_mechanism_vector: mechanismVector,
             };
+            const loc = tc.location_state ?? tc.state ?? null;
+            if (loc !== null && loc !== undefined && String(loc).trim() !== '') {
+                payload.location_state = String(loc).trim();
+            }
 
             const res = await fetch(`${API_ROOT}/api/ayesha/trials/search`, {
                 method: 'POST',
