@@ -1,0 +1,42 @@
+.arbiter-shell {
+  background: #0b0e11;
+  color: #e8ecf1;
+  min-height: 100vh;
+  padding: 1rem 1.25rem 3rem;
+}
+
+.arbiter-state-bar {
+  border: 1px solid #2a3441;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  background: #11161c;
+}
+
+.arbiter-tab-panel {
+  border: 1px solid #2a3441;
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: #11161c;
+  min-height: 320px;
+}
+
+.arbiter-hold-pill {
+  display: inline-flex;
+  flex-direction: column;
+  border: 1px solid #c62828;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  margin: 0.25rem 0.5rem 0.25rem 0;
+  background: rgba(198, 40, 40, 0.12);
+}
+
+.arbiter-tabs .MuiTab-root {
+  color: #9aa7b5;
+  text-transform: none;
+  font-weight: 600;
+}
+
+.arbiter-tabs .Mui-selected {
+  color: #7dd3fc !important;
+}
