@@ -9,6 +9,7 @@ import {
   rankTrials609,
   scoreAyeshaTherapyFitV4,
 } from '../../../lib/patientApi';
+import { API_ROOT } from '../../../lib/apiConfig';
 import { buildAyeshaTherapyFitDrugUrl, getAyeshaTherapyFitScenariosUrl } from '../../../utils/ayeshaApi';
 import ScenarioLibrarySection from '../../../components/therapy-fit/ScenarioLibrarySection';
 
@@ -36,6 +37,7 @@ export default function ArbiterTab4Therapy({ patientId, chart, clinicalState, do
   const [v4, setV4] = useState(null);
   const [scenarios, setScenarios] = useState(null);
   const [admissibility, setAdmissibility] = useState(null);
+  const [admissibilityVerdicts, setAdmissibilityVerdicts] = useState([]);
   const [rank609, setRank609] = useState(null);
   const [matchPatient, setMatchPatient] = useState(null);
   const [drugName, setDrugName] = useState('');
@@ -53,15 +55,21 @@ export default function ArbiterTab4Therapy({ patientId, chart, clinicalState, do
       try {
         const v4req = { ...buildTherapyFitV4Request(chart, patientId), active_door: door === 'DOOR_2' ? 2 : 1 };
         const v4Res = await scoreAyeshaTherapyFitV4(v4req);
-        const [adm, scenRes, r609, match] = await Promise.all([
-          evaluateCompoundAdmissibility(v4req),
+        const bedsideNames = (Array.isArray(v4Res?.bedside_clinical_drugs) ? v4Res.bedside_clinical_drugs : [])
+          .map((d) => d.drug_name || d.drug || d.name)
+          .filter(Boolean);
+        const compoundNames = [...new Set(['Olaparib', 'Bevacizumab', ...bedsideNames])].slice(0, 8);
+        const [admRules, scenRes, r609, match, ...compoundVerdicts] = await Promise.all([
+          fetch(`${API_ROOT}/api/v1/therapy-fit/admissibility`).then((r) => (r.ok ? r.json() : { error: `HTTP ${r.status}` })),
           fetch(getAyeshaTherapyFitScenariosUrl()).then((r) => (r.ok ? r.json() : null)),
           rankTrials609({ patient_8d_vector: v4Res?.patient_8d_vector, cancer_type: v4req?.cancer_type }).catch((e) => ({ error: e.message })),
           matchTrials({ patientId, chart, therapyFitResponse: v4Res, topK: 8 }).catch((e) => ({ error: e.message })),
+          ...compoundNames.map((name) => evaluateCompoundAdmissibility(name).catch((e) => ({ error: e.message, compound: name }))),
         ]);
         if (!cancelled) {
           setV4(v4Res);
-          setAdmissibility(adm);
+          setAdmissibility(admRules);
+          setAdmissibilityVerdicts(compoundVerdicts);
           setScenarios(scenRes);
           setRank609(r609);
           setMatchPatient(match);
@@ -100,6 +108,10 @@ export default function ArbiterTab4Therapy({ patientId, chart, clinicalState, do
 
       <Box data-testid="admissibility-panel">
         <Typography variant="subtitle1" fontWeight={700}>Door 1 / Door 2 Admissibility</Typography>
+        <Typography variant="body2">Active door: {door || 'UNSPECIFIED'}</Typography>
+        <Typography variant="caption" display="block">
+          GET /api/v1/therapy-fit/admissibility · artifact: {admissibility?.artifact || 'DATA_UNAVAILABLE'}
+        </Typography>
         {admissibility ? (
           <Box component="pre" sx={{ fontSize: '0.7rem', overflow: 'auto', maxHeight: 200 }}>
             {JSON.stringify(admissibility, null, 2)}
@@ -107,6 +119,14 @@ export default function ArbiterTab4Therapy({ patientId, chart, clinicalState, do
         ) : (
           <Typography variant="body2">DATA_UNAVAILABLE</Typography>
         )}
+        <Typography variant="caption" display="block" sx={{ mt: 1 }}>
+          POST /api/v1/therapy-fit/admissibility compound verdicts
+        </Typography>
+        {admissibilityVerdicts.map((row, i) => (
+          <Typography key={`${i}-${row?.verdict?.drug_query || row?.compound || 'compound'}`} variant="body2" data-testid="admissibility-verdict-row">
+            {(row?.verdict?.drug_query || row?.compound || 'compound')}: {row?.verdict?.verdict || row?.error || 'DATA_UNAVAILABLE'}
+          </Typography>
+        ))}
       </Box>
 
       <Box data-testid="scenarios-panel">
@@ -115,7 +135,9 @@ export default function ArbiterTab4Therapy({ patientId, chart, clinicalState, do
       </Box>
 
       <Suspense fallback={<CircularProgress size={24} />}>
-        <DoorStateBlacklistPanel bundle={v4} />
+        <Box data-testid="door-state-blacklist-panel">
+          <DoorStateBlacklistPanel bundle={v4} />
+        </Box>
         <TherapyFitPartitionedDrugPanels response={v4} />
       </Suspense>
 

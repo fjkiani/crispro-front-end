@@ -36,7 +36,8 @@ describe('buildSlMutationsFromChart', () => {
     });
     expect(row.total_delta_nats).toBe(62.7095);
     expect(row.window_used).toBe(4096);
-    expect(String(row.calibration_status)).toContain('0.9809');
+    expect(row.disruption_band).toBe('HIGH_CONFIDENCE');
+    expect(row.evo2_model).toBe('evo2_7b');
     const math = evo2MathInvariant(row);
     expect(math.ok).toBe(true);
     expect(math.expected).toBeCloseTo(62.7095, 3);

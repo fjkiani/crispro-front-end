@@ -2,6 +2,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'reac
 import { Alert, Box, Tab, Tabs, Typography } from '@mui/material';
 import { useAyeshaProfile } from '../../hooks/ayesha/useAyeshaProfile';
 import { useAuth } from '../../context/AuthContext';
+import { fetchMansPreparedness } from '../../lib/arbiterApi';
 import { acuteHoldPills, deriveClinicalState, resolveDisplayMrn } from './deriveClinicalState';
 import ArbiterInputsDrawer from './components/ArbiterInputsDrawer';
 import './arbiter.css';
@@ -58,6 +59,26 @@ export default function OncologyArbiterPage() {
 
   const handleMansLoaded = useCallback((body) => { setMansCache(body); }, []);
   const handleMansError = useCallback((msg) => { setMansError(msg); }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const body = await fetchMansPreparedness(patientId);
+        if (!cancelled) {
+          setMansCache(body);
+          setMansError(null);
+        }
+      } catch (e) {
+        if (cancelled) return;
+        const msg = String(e?.message || '');
+        if (msg.includes('503') || msg.includes('RECEIPT_INTEGRITY') || msg.includes('mans-preparedness')) {
+          setMansError('MANS_RECEIPTS_ENDPOINT_UNAVAILABLE');
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [patientId]);
 
   return (
     <Box className="arbiter-shell" data-testid="oncology-arbiter-page">

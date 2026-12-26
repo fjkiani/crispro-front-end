@@ -162,21 +162,40 @@ const mansOk = {
 };
 
 const slOk = {
-  provenance: { depmap_status: 'cache_missing_evo2_and_curated_receipts_active', anchor_gate: 'EVO2_ANCHOR_GATE_PASS' },
+  provenance: {
+    depmap_status: 'cache_missing_evo2_and_curated_receipts_active',
+    anchor_gate: 'EVO2_ANCHOR_GATE_PASS',
+    calibration_status: 'PROVISIONAL_PILOT_N12_4096BP_PENDING_LARGE_BENCHMARK',
+    provisional_band_genes: ['PDGFRA'],
+  },
   gating: { matrix_axis_tiers: { parp_inhibitors: 'Not supported / negative' } },
   recommended_drugs: [{ drug_name: 'Cytidine Analogs (gemcitabine, cytarabine)' }],
-  essentiality_scores: [{
-    gene: 'MBD4',
-    flags: {
-      evo2_delta_nats: 62.7095,
-      evo2_selected_window_signed_delta: -0.015309929847717285,
-      evo2_window_used: 4096,
-      evo2_disruption_band: 'HIGH_CONFIDENCE',
-      evo2_model: 'evo2_7b',
-      evo2_called: true,
-      evo2_calibrated_disruption: 0.9809,
+  essentiality_scores: [
+    {
+      gene: 'MBD4',
+      flags: {
+        evo2_delta_nats: 62.7095,
+        evo2_selected_window_signed_delta: -0.015309929847717285,
+        evo2_window_used: 4096,
+        evo2_disruption_band: 'HIGH_CONFIDENCE',
+        evo2_model: 'evo2_7b',
+        evo2_called: true,
+        evo2_calibrated_disruption: 0.9809,
+      },
     },
-  }],
+    {
+      gene: 'PDGFRA',
+      flags: {
+        evo2_delta_nats: 12.1,
+        evo2_selected_window_signed_delta: -0.00295,
+        evo2_window_used: 4096,
+        evo2_disruption_band: 'MODERATE_PROVISIONAL',
+        evo2_model: 'evo2_7b',
+        evo2_called: true,
+        evo2_calibrated_disruption: 0.5171,
+      },
+    },
+  ],
 };
 
 const v4Ok = {
@@ -209,12 +228,24 @@ function installFetch({ mansStatus = 200, mansBody = mansOk } = {}) {
       }
       return jsonResponse(mansBody);
     }
-    if (u.includes('/ca125/history')) return jsonResponse({ series: [], history: [] });
+    if (u.includes('/ca125/history')) {
+      return jsonResponse({
+        history: [
+          { date: '2025-11-17', value: 2842.0, cycle: 0 },
+          { date: '2025-12-08', value: 1910.0, cycle: 1 },
+        ],
+      });
+    }
     if (u.includes('/monitoring_plan')) return jsonResponse({ monitoring_plan: { ca125_monitoring: { cadence: 'q3w' } } });
     if (u.includes('/pharmacogene_detect')) return jsonResponse({ detected: [] });
     if (u.includes('synthetic_lethality')) return jsonResponse(slOk);
     if (u.includes('/therapy-fit/v4/score')) return jsonResponse(v4Ok);
-    if (u.includes('/therapy-fit/admissibility')) return jsonResponse({ admissible: true });
+    if (u.includes('/therapy-fit/admissibility')) {
+      return jsonResponse({
+        artifact: 'door2_empirical_admissibility_v1.json',
+        verdict: { drug_query: 'Olaparib', verdict: 'REJECTED_INADMISSIBLE' },
+      });
+    }
     if (u.includes('/therapy-fit/scenarios')) return jsonResponse({ l2_scenarios: [], l3_scenarios: [] });
     if (u.includes('rank-609')) return jsonResponse({ ranked: [{ nct_id: 'NCT609' }] });
     if (u.includes('match_patient')) return jsonResponse({ trials: [{ nct_id: 'NCTMATCH' }] });
@@ -298,7 +329,12 @@ describe('OncologyArbiterPage', () => {
     fireEvent.click(screen.getByTestId('arbiter-tab-1'));
     await waitFor(() => expect(screen.getByTestId('arbiter-tab2-evo2')).toBeTruthy());
     expect(screen.getByTestId('parp-axis-tier').textContent).toContain('Not supported / negative');
-    expect(screen.getByTestId('calibration-pill-MBD4')).toBeTruthy();
+    expect(screen.getByTestId('provenance-calibration-status').textContent)
+      .toContain('PROVISIONAL_PILOT_N12_4096BP_PENDING_LARGE_BENCHMARK');
+    expect(screen.getByTestId('provenance-provisional-band-genes').textContent).toContain('PDGFRA');
+    expect(screen.getByTestId('calibration-pill-MBD4').textContent)
+      .toContain('PROVISIONAL_PILOT_N12_4096BP_PENDING_LARGE_BENCHMARK');
+    expect(screen.getByTestId('calibration-pill-PDGFRA').textContent).toContain('PROVISIONAL_BAND');
     fireEvent.click(screen.getByTestId('math-toggle-MBD4'));
     await waitFor(() => expect(screen.getByTestId('math-invariant-MBD4').textContent).toContain('INVARIANT_PASS'));
     expect(screen.getByTestId('sl-request-alleles').textContent).toContain('PDGFRA');
@@ -368,6 +404,15 @@ describe('OncologyArbiterPage', () => {
     expect(screen.getByTestId('matrix-regimen-hazard-panel')).toBeTruthy();
     expect(screen.getByTestId('universal-trials-ranker-panel')).toBeTruthy();
     expect(screen.getByTestId('tumor-board-resistance-sl-panel')).toBeTruthy();
+    expect(screen.getByTestId('door-state-blacklist-panel')).toBeTruthy();
+    expect(screen.getByTestId('admissibility-panel').textContent).toContain('door2_empirical_admissibility_v1.json');
     expect(document.body.textContent).toMatch(/Door|door|Blacklist|contraindicat|active_door|UNSPECIFIED/i);
+  });
+
+  it('Tab 1 paints live CA-125 history[] ledger points', async () => {
+    wrap(<OncologyArbiterPage />);
+    await waitFor(() => expect(screen.getByTestId('ca125-series-table')).toBeTruthy());
+    expect(screen.getByTestId('ca125-series-table').textContent).toContain('2025-11-17');
+    expect(screen.getByTestId('ca125-series-table').textContent).toContain('2842');
   });
 });

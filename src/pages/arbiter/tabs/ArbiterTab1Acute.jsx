@@ -103,9 +103,14 @@ export default function ArbiterTab1Acute({
     return <Alert severity="error">{error}</Alert>;
   }
 
-  const series = Array.isArray(ca125History?.series) ? ca125History.series
-    : Array.isArray(ca125History?.points) ? ca125History.points
-      : Array.isArray(ca125History) ? ca125History : [];
+  const series = Array.isArray(ca125History?.history) ? ca125History.history
+    : Array.isArray(ca125History?.series) ? ca125History.series
+      : Array.isArray(ca125History?.points) ? ca125History.points
+        : Array.isArray(ca125History) ? ca125History : [];
+  const serialCbc = Array.isArray(chart?.cbc_history) ? chart.cbc_history
+    : Array.isArray(chart?.labs?.cbc_history) ? chart.labs.cbc_history
+      : Array.isArray(chart?.hematology_history) ? chart.hematology_history
+        : [];
   const planRoot = monitoringPlan?.monitoring_plan || monitoringPlan;
   const ca125Mon = planRoot?.ca125_monitoring || planRoot;
   const labs = clinicalState?.labs || {};
@@ -122,6 +127,9 @@ export default function ArbiterTab1Acute({
 
       <Box data-testid="serial-cbc-ca125">
         <Typography variant="subtitle1" fontWeight={700}>Serial CBC + discordant CA-125</Typography>
+        <Typography variant="caption" display="block" data-testid="serial-cbc-status">
+          serial_cbc_history: {serialCbc.length ? `${serialCbc.length} draws` : DATA_UNAVAILABLE}
+        </Typography>
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -142,6 +150,30 @@ export default function ArbiterTab1Acute({
             </TableRow>
           </TableBody>
         </Table>
+        {serialCbc.length > 0 && (
+          <Table size="small" data-testid="serial-cbc-table">
+            <TableHead>
+              <TableRow>
+                <TableCell>date</TableCell>
+                <TableCell>blasts_pct</TableCell>
+                <TableCell>anc</TableCell>
+                <TableCell>platelets</TableCell>
+                <TableCell>hgb</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {serialCbc.slice(0, 12).map((pt, i) => (
+                <TableRow key={pt.date || pt.draw_date || i}>
+                  <TableCell>{pt.date || pt.draw_date || pt.timestamp || '—'}</TableCell>
+                  <TableCell>{pt.blasts_pct ?? pt.blasts ?? '—'}</TableCell>
+                  <TableCell>{pt.anc ?? '—'}</TableCell>
+                  <TableCell>{pt.platelets ?? pt.plt ?? '—'}</TableCell>
+                  <TableCell>{pt.hgb ?? pt.hemoglobin ?? '—'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
         {series.length > 0 && (
           <Table size="small" data-testid="ca125-series-table">
             <TableHead>
@@ -260,7 +292,7 @@ export default function ArbiterTab1Acute({
       </Box>
 
       <Box data-testid="monitoring-plan-cadence">
-        <Typography variant="subtitle1" fontWeight={700}>GET /api/care/monitoring_plan cadence</Typography>
+        <Typography variant="subtitle1" fontWeight={700}>POST /api/care/monitoring_plan cadence</Typography>
         {planRoot ? (
           <Typography variant="body2">
             ca125_monitoring: {ca125Mon?.cadence || ca125Mon?.interval || ca125Mon?.frequency || JSON.stringify(ca125Mon)}

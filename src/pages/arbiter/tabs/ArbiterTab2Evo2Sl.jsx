@@ -4,6 +4,7 @@ import {
   TableCell, TableHead, TableRow, TextField, Typography,
 } from '@mui/material';
 import { API_ROOT } from '../../../lib/apiConfig';
+import { fetchMansPreparedness } from '../../../lib/arbiterApi';
 import { ingestTumorNgsReport } from '../../../lib/patientApi';
 import { buildSlMutationsFromChart, evo2MathInvariant, normalizeEssentialityRow } from '../buildSlMutationsFromChart';
 
@@ -18,6 +19,7 @@ export default function ArbiterTab2Evo2Sl({ chart, mansCooperVariants }) {
   const [showCooper, setShowCooper] = useState(false);
   const [openMath, setOpenMath] = useState({});
   const [sentMutations, setSentMutations] = useState([]);
+  const [cooperLocal, setCooperLocal] = useState(Array.isArray(mansCooperVariants) ? mansCooperVariants : []);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,6 +49,23 @@ export default function ArbiterTab2Evo2Sl({ chart, mansCooperVariants }) {
     return () => { cancelled = true; };
   }, [chart]);
 
+  useEffect(() => {
+    if (Array.isArray(mansCooperVariants) && mansCooperVariants.length > 0) {
+      setCooperLocal(mansCooperVariants);
+      return undefined;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const body = await fetchMansPreparedness(chart?.patient_id || chart?.patientId || 'AK');
+        if (!cancelled) setCooperLocal(Array.isArray(body?.cooper2026_variants) ? body.cooper2026_variants : []);
+      } catch {
+        if (!cancelled) setCooperLocal([]);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [mansCooperVariants, chart?.patient_id, chart?.patientId]);
+
   if (loading) {
     return <CircularProgress data-testid="arbiter-tab2-loading" />;
   }
@@ -60,7 +79,10 @@ export default function ArbiterTab2Evo2Sl({ chart, mansCooperVariants }) {
     ?? DATA_UNAVAILABLE;
   const essentiality = Array.isArray(sl?.essentiality_scores) ? sl.essentiality_scores : [];
   const rows = essentiality.map(normalizeEssentialityRow).filter(Boolean);
-  const cooper = Array.isArray(mansCooperVariants) ? mansCooperVariants : [];
+  const cooper = Array.isArray(cooperLocal) ? cooperLocal : [];
+  const calibrationStatus = prov.calibration_status ?? DATA_UNAVAILABLE;
+  const provisionalBandGenes = Array.isArray(prov.provisional_band_genes) ? prov.provisional_band_genes : [];
+  const provisionalSet = new Set(provisionalBandGenes.map((g) => String(g).toUpperCase()));
 
   return (
     <Stack spacing={2} data-testid="arbiter-tab2-evo2">
@@ -74,6 +96,16 @@ export default function ArbiterTab2Evo2Sl({ chart, mansCooperVariants }) {
             {m.gene} {m.chrom}:{m.pos} {m.ref}&gt;{m.alt} {m.build}
           </Typography>
         ))}
+      </Box>
+
+      <Box data-testid="sl-calibration-provenance" sx={{ border: '1px solid #334', p: 1.5, borderRadius: 1 }}>
+        <Typography variant="subtitle1" fontWeight={700}>Evo2 calibration provenance</Typography>
+        <Typography variant="body2" data-testid="provenance-calibration-status">
+          provenance.calibration_status: {String(calibrationStatus)}
+        </Typography>
+        <Typography variant="body2" data-testid="provenance-provisional-band-genes">
+          provenance.provisional_band_genes: {provisionalBandGenes.length ? provisionalBandGenes.join(', ') : DATA_UNAVAILABLE}
+        </Typography>
       </Box>
 
       <Box data-testid="sl-3gate-panel" sx={{ border: '1px solid #334', p: 1.5, borderRadius: 1 }}>
@@ -125,7 +157,16 @@ export default function ArbiterTab2Evo2Sl({ chart, mansCooperVariants }) {
                   <TableCell>{r.disruption_band}</TableCell>
                   <TableCell>{r.evo2_model}</TableCell>
                   <TableCell>
-                    <Chip size="small" label={String(r.calibration_status)} data-testid={`calibration-pill-${r.gene}`} />
+                    <Chip
+                      size="small"
+                      color={provisionalSet.has(String(r.gene).toUpperCase()) ? 'warning' : 'default'}
+                      label={
+                        provisionalSet.has(String(r.gene).toUpperCase())
+                          ? `${calibrationStatus} · PROVISIONAL_BAND`
+                          : String(calibrationStatus)
+                      }
+                      data-testid={`calibration-pill-${r.gene}`}
+                    />
                   </TableCell>
                 </TableRow>
                 <TableRow>
