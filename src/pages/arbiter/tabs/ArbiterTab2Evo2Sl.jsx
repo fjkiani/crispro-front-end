@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Box, CircularProgress, Stack, TextField, Typography } from '@mui/material';
 import { API_ROOT } from '../../../lib/apiConfig';
 import { buildTherapyFitLocalRequestBody } from '../../../lib/ayeshaLocalPatientOverrides';
-import { ingestTumorNgs } from '../../../lib/patientApi';
+import { ingestTumorNgsReport } from '../../../lib/patientApi';
 
 export default function ArbiterTab2Evo2Sl({ chart }) {
   const [loading, setLoading] = useState(true);
@@ -97,7 +97,7 @@ export default function ArbiterTab2Evo2Sl({ chart }) {
         onClick={async () => {
           try {
             const parsed = JSON.parse(ngsJson || '{}');
-            const out = await ingestTumorNgs(parsed);
+            const out = await ingestTumorNgsReport(parsed);
             setNgsResult(out);
           } catch (e) {
             setNgsResult({ error: e?.message || String(e) });

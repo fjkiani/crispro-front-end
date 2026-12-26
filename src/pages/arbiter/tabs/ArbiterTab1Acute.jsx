@@ -42,11 +42,16 @@ export default function ArbiterTab1Acute({
         onMansLoaded?.(mansBody);
       } catch (e) {
         if (cancelled) return;
-        if (String(e?.message || '').includes('503') || e?.status === 503) {
+        const msg = String(e?.message || '');
+        const mansUnavailable =
+          msg.includes('503')
+          || msg.includes('RECEIPT_INTEGRITY')
+          || msg.includes('mans-preparedness');
+        if (mansUnavailable) {
           onMansError?.('MANS_RECEIPTS_ENDPOINT_UNAVAILABLE');
           setError('MANS_RECEIPTS_ENDPOINT_UNAVAILABLE');
         } else {
-          setError(e?.message || String(e));
+          setError(msg || String(e));
         }
       } finally {
         if (!cancelled) setLoading(false);

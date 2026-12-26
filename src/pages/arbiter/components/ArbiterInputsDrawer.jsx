@@ -3,7 +3,7 @@ import {
   Accordion, AccordionDetails, AccordionSummary, Box, Button, TextField, Typography,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { recordPatientCa125Draw, ingestTumorNgs, screenPatientPharmacogenes } from '../../../lib/patientApi';
+import { recordPatientCa125Draw, ingestTumorNgsReport, screenPatientPharmacogenes } from '../../../lib/patientApi';
 
 export default function ArbiterInputsDrawer({ patientId, chart, manifestSha256 }) {
   const [ca125, setCa125] = useState('');
@@ -50,7 +50,7 @@ export default function ArbiterInputsDrawer({ patientId, chart, manifestSha256 }
           variant="outlined"
           size="small"
           onClick={async () => {
-            const out = await ingestTumorNgs(JSON.parse(ngs || '{}'));
+            const out = await ingestTumorNgsReport(JSON.parse(ngs || '{}'));
             setReceipt(out);
           }}
         >
