@@ -1,15 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
+import React, { Suspense, useEffect, useState } from 'react';
+import {
+  Alert, Box, Button, Chip, CircularProgress, Stack, Table, TableBody, TableCell,
+  TableHead, TableRow, Typography,
+} from '@mui/material';
 import { fetchMansPreparedness } from '../../../lib/arbiterApi';
 import {
   fetchPatientCa125History,
   fetchPatientMonitoringPlan,
-  screenPatientPharmacogenes,
 } from '../../../lib/patientApi';
 import { acuteHoldPills } from '../deriveClinicalState';
 import TumorBoardPgxPanel from '../../../components/tumor-board/TumorBoardPgxPanel';
+import Ca125KineticsTrajectoryCard from '../../../components/tumor-board/Ca125KineticsTrajectoryCard';
 
 const DATA_UNAVAILABLE = 'DATA_UNAVAILABLE';
+const LazyINDDocumentGenerator = React.lazy(() => import('../../../components/dossier/ind/INDDocumentGenerator'));
+
+const STAT_ORDERS = [
+  { id: 'cbc', label: 'STAT CBC with differential + peripheral smear' },
+  { id: 'blasts', label: 'STAT blast count / flow cytometry if circulating blasts' },
+  { id: 'ca125', label: 'STAT CA-125 (discordant marker vs CBC)' },
+  { id: 'ngs', label: 'Day-0 myeloid NGS (POST /api/tumor/ingest_ngs)' },
+  { id: 'coag', label: 'STAT coags if platelets < 75 or Bevacizumab exposure' },
+];
 
 export default function ArbiterTab1Acute({
   patientId,
@@ -23,6 +35,8 @@ export default function ArbiterTab1Acute({
   const [ca125History, setCa125History] = useState(null);
   const [monitoringPlan, setMonitoringPlan] = useState(null);
   const [mans, setMans] = useState(null);
+  const [showPrint, setShowPrint] = useState(false);
+  const [ordered, setOrdered] = useState({});
 
   useEffect(() => {
     let cancelled = false;
@@ -64,6 +78,9 @@ export default function ArbiterTab1Acute({
   const dossier = mans?.world_mbd4_aml_dossier;
   const paywalled = dossier?.paywalled_pmids;
   const donorSafeguard = dossier?.donor_testing_safeguard;
+  const cases = Array.isArray(dossier?.cases) ? dossier.cases : [];
+  const cooperCases = cases.filter((c) => String(c.case_label || '').startsWith('COOPER_'));
+  const pallesPub = dossier?.key_publications?.palles_2022;
   const cooperN = Array.isArray(mans?.cooper2026_variants) ? mans.cooper2026_variants.length : null;
 
   if (loading) {
@@ -86,9 +103,12 @@ export default function ArbiterTab1Acute({
     return <Alert severity="error">{error}</Alert>;
   }
 
-  const seriesLen = Array.isArray(ca125History?.series) ? ca125History.series.length
-    : Array.isArray(ca125History?.points) ? ca125History.points.length
-      : Array.isArray(ca125History) ? ca125History.length : null;
+  const series = Array.isArray(ca125History?.series) ? ca125History.series
+    : Array.isArray(ca125History?.points) ? ca125History.points
+      : Array.isArray(ca125History) ? ca125History : [];
+  const planRoot = monitoringPlan?.monitoring_plan || monitoringPlan;
+  const ca125Mon = planRoot?.ca125_monitoring || planRoot;
+  const labs = clinicalState?.labs || {};
 
   return (
     <Stack spacing={2} data-testid="arbiter-tab1-acute">
@@ -100,32 +120,132 @@ export default function ArbiterTab1Acute({
         </Alert>
       )}
 
-      <Box>
-        <Typography variant="subtitle2" color="text.secondary">Non-dismissible hold pills</Typography>
-        {holds.map((h) => (
-          <Box key={h.drug} className="arbiter-hold-pill" data-testid={`hold-pill-${h.drug}`}>
-            <Typography fontWeight={700}>{h.drug}</Typography>
-            {h.reasons.map((r) => (
-              <Typography key={r} variant="caption" display="block">{r}</Typography>
+      <Box data-testid="serial-cbc-ca125">
+        <Typography variant="subtitle1" fontWeight={700}>Serial CBC + discordant CA-125</Typography>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>blasts_pct</TableCell>
+              <TableCell>anc</TableCell>
+              <TableCell>platelets</TableCell>
+              <TableCell>hgb</TableCell>
+              <TableCell>CA-125 ledger points</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            <TableRow>
+              <TableCell>{labs.blastsPct ?? DATA_UNAVAILABLE}</TableCell>
+              <TableCell>{labs.anc ?? DATA_UNAVAILABLE}</TableCell>
+              <TableCell>{labs.platelets ?? DATA_UNAVAILABLE}</TableCell>
+              <TableCell>{labs.hgb ?? DATA_UNAVAILABLE}</TableCell>
+              <TableCell>{series.length || DATA_UNAVAILABLE}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+        {series.length > 0 && (
+          <Table size="small" data-testid="ca125-series-table">
+            <TableHead>
+              <TableRow>
+                <TableCell>date</TableCell>
+                <TableCell>CA-125</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {series.slice(0, 12).map((pt, i) => (
+                <TableRow key={pt.date || pt.draw_date || i}>
+                  <TableCell>{pt.date || pt.draw_date || pt.timestamp || '—'}</TableCell>
+                  <TableCell>{pt.value ?? pt.ca125 ?? pt.ca125_value ?? '—'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+        <Ca125KineticsTrajectoryCard patientId={patientId} patientChart={chart} />
+      </Box>
+
+      <Box data-testid="drug-hold-table">
+        <Typography variant="subtitle1" fontWeight={700}>Dual-reason Drug Hold Table</Typography>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Drug</TableCell>
+              <TableCell>Reason 1</TableCell>
+              <TableCell>Reason 2</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {holds.map((h) => (
+              <TableRow key={h.drug} data-testid={`hold-row-${h.drug}`}>
+                <TableCell>{h.drug}</TableCell>
+                <TableCell>{h.reasons[0]}</TableCell>
+                <TableCell>{h.reasons[1]}</TableCell>
+              </TableRow>
             ))}
+          </TableBody>
+        </Table>
+      </Box>
+
+      <Box data-testid="stat-order-checklist">
+        <Typography variant="subtitle1" fontWeight={700}>STAT diagnostic order checklist</Typography>
+        {STAT_ORDERS.map((o) => (
+          <Box key={o.id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <input
+              type="checkbox"
+              checked={Boolean(ordered[o.id])}
+              onChange={(e) => setOrdered((prev) => ({ ...prev, [o.id]: e.target.checked }))}
+              data-testid={`stat-order-${o.id}`}
+            />
+            <Typography variant="body2">{o.label}</Typography>
           </Box>
         ))}
       </Box>
-
-      <Typography variant="body2">
-        CA-125 ledger points: {seriesLen ?? DATA_UNAVAILABLE} · monitoring_plan: {monitoringPlan ? 'loaded' : DATA_UNAVAILABLE}
-      </Typography>
 
       <Box data-testid="bmt-donor-safeguard">
         <Typography variant="subtitle1" fontWeight={700}>BMT Donor Safeguard</Typography>
         {dossier ? (
           <>
             <Typography variant="body2">
-              {typeof donorSafeguard === 'string' ? donorSafeguard : (donorSafeguard?.headline || 'donor_testing_safeguard')} · cooper2026_variants: {cooperN ?? DATA_UNAVAILABLE}
+              Cooper 2026 Cases 1 / 2A / 2B · Palles 2022 PMID {pallesPub?.pmid || DATA_UNAVAILABLE}
+              {' · '}cooper2026_variants: {cooperN ?? DATA_UNAVAILABLE}
             </Typography>
-            <Typography variant="caption" display="block">
-              paywalled_pmids: {Array.isArray(paywalled) ? paywalled.length : DATA_UNAVAILABLE}
+            <Typography variant="caption" display="block" data-testid="monoallelic-donor-gap">
+              Monoallelic / heterozygous donor evidence gap: only retrieved donor-testing guidance is Palles 2022; no independent monoallelic-donor outcome series in this dossier.
             </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, my: 1 }} data-testid="paywalled-pmids">
+              {(Array.isArray(paywalled) ? paywalled : []).map((p) => (
+                <Chip key={p} size="small" label={p} />
+              ))}
+              {!Array.isArray(paywalled) && <Typography variant="caption">{DATA_UNAVAILABLE}</Typography>}
+            </Box>
+            <Table size="small" data-testid="cooper-cases-table">
+              <TableHead>
+                <TableRow>
+                  <TableCell>case_label</TableCell>
+                  <TableCell>pmid</TableCell>
+                  <TableCell>age_at_aml</TableCell>
+                  <TableCell>frontline_regimen</TableCell>
+                  <TableCell>data_completeness</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {cooperCases.map((c) => (
+                  <TableRow key={c.case_label}>
+                    <TableCell>{c.case_label}</TableCell>
+                    <TableCell>{c.pmid}</TableCell>
+                    <TableCell>{c.age_at_aml}</TableCell>
+                    <TableCell>{c.frontline_regimen}</TableCell>
+                    <TableCell>{c.data_completeness}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            <Box
+              component="pre"
+              data-testid="donor-safeguard-verbatim"
+              sx={{ whiteSpace: 'pre-wrap', fontSize: '0.7rem', maxHeight: 240, overflow: 'auto' }}
+            >
+              {typeof donorSafeguard === 'string' ? donorSafeguard : JSON.stringify(donorSafeguard, null, 2)}
+            </Box>
           </>
         ) : (
           <Typography variant="body2">{DATA_UNAVAILABLE}</Typography>
@@ -134,11 +254,40 @@ export default function ArbiterTab1Acute({
 
       {guardclinical_hma(mans)}
 
-      <TumorBoardPgxPanel patientChart={chart} topV4DrugNames={[]} />
+      <Box data-testid="pgx-safety-strip">
+        <Typography variant="subtitle1" fontWeight={700}>PGx safety strip</Typography>
+        <TumorBoardPgxPanel patientChart={chart} topV4DrugNames={[]} />
+      </Box>
 
-      <Button variant="outlined" data-testid="export-consult-brief-btn" onClick={() => import('../../../components/dossier/ind/INDDocumentGenerator')}>
-        Export Consult Brief (lazy)
+      <Box data-testid="monitoring-plan-cadence">
+        <Typography variant="subtitle1" fontWeight={700}>GET /api/care/monitoring_plan cadence</Typography>
+        {planRoot ? (
+          <Typography variant="body2">
+            ca125_monitoring: {ca125Mon?.cadence || ca125Mon?.interval || ca125Mon?.frequency || JSON.stringify(ca125Mon)}
+            {planRoot?.mrd_cadence ? ` · mrd_cadence: ${planRoot.mrd_cadence}` : ''}
+          </Typography>
+        ) : (
+          <Typography variant="body2">{DATA_UNAVAILABLE}</Typography>
+        )}
+      </Box>
+
+      <Button
+        variant="outlined"
+        data-testid="export-consult-brief-btn"
+        onClick={() => {
+          setShowPrint(true);
+          window.print();
+        }}
+      >
+        Print / Export Consult Brief (lazy)
       </Button>
+      {showPrint && (
+        <Suspense fallback={<Typography>Loading consult brief exporter…</Typography>}>
+          <Box data-testid="lazy-consult-brief-export">
+            <LazyINDDocumentGenerator analysisData={{ metadata: { targetName: 'AK-CONSULT-BRIEF' } }} />
+          </Box>
+        </Suspense>
+      )}
     </Stack>
   );
 }

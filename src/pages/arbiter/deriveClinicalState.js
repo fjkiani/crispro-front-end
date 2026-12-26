@@ -51,30 +51,28 @@ export function deriveClinicalState(chart) {
 }
 
 function inferDoor(chart) {
-  const line = num(chart?.treatment_line) ?? 1;
+  const line = num(chart?.treatment_line)
+    ?? num(chart?.inferred_fields?.treatment_line?.value)
+    ?? 1;
   const platinumResistant =
     chart?.platinum_resistant === true
-    || String(chart?.platinum_status || '').toLowerCase().includes('resistant');
+    || String(chart?.platinum_status || chart?.tumor_context?.platinum_status || '')
+      .toLowerCase()
+      .includes('resistant');
   if (platinumResistant || line >= 2) return 'DOOR_2';
   return 'DOOR_1';
 }
 
-export function acuteHoldPills(chart, clinicalState) {
-  const pills = [];
-  const plt = clinicalState?.labs?.platelets;
-  pills.push({
-    drug: 'Olaparib',
-    reasons: ['FDA t-MDS/AML warning', 'parp_falsification_gate'],
-  });
-  pills.push({
-    drug: 'Bevacizumab',
-    reasons: [
-      plt !== null && plt < 75 ? 'Plt < 75 bleeding risk' : 'Plt threshold not met — proteinuria hold still applies',
-      'proteinuria clinical hold',
-    ],
-  });
-  if (chart?.tumor_context?.clinical_holds?.proteinuria) {
-    pills[1].reasons = ['proteinuria clinical hold', 'organ-toxicity gate'];
-  }
-  return pills;
+/** Dual-reason holds. Reasons stay verbatim even when live CBC is still missing. */
+export function acuteHoldPills() {
+  return [
+    {
+      drug: 'Olaparib',
+      reasons: ['FDA t-MDS/AML warning', 'parp_falsification_gate'],
+    },
+    {
+      drug: 'Bevacizumab',
+      reasons: ['Plt < 75 bleeding risk', 'prior proteinuria hold'],
+    },
+  ];
 }

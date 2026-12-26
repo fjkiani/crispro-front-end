@@ -1,8 +1,8 @@
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Tab, Tabs, Typography } from '@mui/material';
 import { useAyeshaProfile } from '../../hooks/ayesha/useAyeshaProfile';
 import { useAuth } from '../../context/AuthContext';
-import { deriveClinicalState, resolveDisplayMrn } from './deriveClinicalState';
+import { acuteHoldPills, deriveClinicalState, resolveDisplayMrn } from './deriveClinicalState';
 import ArbiterInputsDrawer from './components/ArbiterInputsDrawer';
 import './arbiter.css';
 
@@ -21,6 +21,7 @@ const TAB_LABELS = [
 export default function OncologyArbiterPage() {
   const { profile, patient } = useAyeshaProfile();
   const { user, profile: emrProfile } = useAuth();
+  const [labOverride, setLabOverride] = useState(null);
 
   const chart = useMemo(() => ({
     ...profile,
@@ -32,21 +33,31 @@ export default function OncologyArbiterPage() {
     germline_variants: profile?.germline_variants || profile?.germline?.mutations,
     treatment_history: patient?.treatment_history,
     disease: profile?.disease,
-  }), [profile, patient]);
+    treatment_line: profile?.treatment_line ?? profile?.inferred_fields?.treatment_line?.value,
+    labs: { ...(profile?.labs || {}), ...(labOverride || {}) },
+  }), [profile, patient, labOverride]);
 
   const clinicalState = useMemo(() => deriveClinicalState(chart), [chart]);
   const [tab, setTab] = useState(clinicalState.defaultTab);
   const [mansCache, setMansCache] = useState(null);
   const [mansError, setMansError] = useState(null);
 
+  useEffect(() => {
+    if (clinicalState.tab4Locked && tab === 3) setTab(0);
+  }, [clinicalState.tab4Locked, tab]);
+
   const displayMrn = resolveDisplayMrn(chart, emrProfile || user);
   const patientId = patient?.patient_id || 'AK';
   const door = clinicalState.door || 'DOOR_1';
+  const holds = acuteHoldPills(chart, clinicalState);
 
   const handleTabChange = (_e, next) => {
     if (next === 3 && clinicalState.tab4Locked) return;
     setTab(next);
   };
+
+  const handleMansLoaded = useCallback((body) => { setMansCache(body); }, []);
+  const handleMansError = useCallback((msg) => { setMansError(msg); }, []);
 
   return (
     <Box className="arbiter-shell" data-testid="oncology-arbiter-page">
@@ -64,6 +75,16 @@ export default function OncologyArbiterPage() {
             {door === 'DOOR_2' ? 'DOOR 2 (Platinum-Resistant / Recurrent)' : 'DOOR 1 (Frontline / Platinum-Sensitive)'}
           </Typography>
         )}
+        <Box sx={{ mt: 1 }} data-testid="persistent-hold-pills">
+          {holds.map((h) => (
+            <Box key={h.drug} className="arbiter-hold-pill" data-testid={`hold-pill-${h.drug}`}>
+              <Typography fontWeight={700}>{h.drug}</Typography>
+              {h.reasons.map((r) => (
+                <Typography key={r} variant="caption" display="block">{r}</Typography>
+              ))}
+            </Box>
+          ))}
+        </Box>
       </Box>
 
       <Tabs
@@ -97,8 +118,8 @@ export default function OncologyArbiterPage() {
               patientId={patientId}
               chart={chart}
               clinicalState={clinicalState}
-              onMansLoaded={setMansCache}
-              onMansError={setMansError}
+              onMansLoaded={handleMansLoaded}
+              onMansError={handleMansError}
             />
           )}
           {tab === 1 && <ArbiterTab2Evo2Sl chart={chart} mansCooperVariants={mansCache?.cooper2026_variants} />}
@@ -118,6 +139,8 @@ export default function OncologyArbiterPage() {
         patientId={patientId}
         chart={chart}
         manifestSha256={mansCache?.manifest_sha256}
+        snapshotUtc={mansCache?.snapshot_utc}
+        onLabsSubmit={setLabOverride}
       />
     </Box>
   );
