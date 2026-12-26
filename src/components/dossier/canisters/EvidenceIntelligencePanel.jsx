@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { 
   Box, Typography, Card, CardContent, Chip, 
   LinearProgress, Collapse, IconButton, Button, Dialog, DialogContent, DialogTitle
@@ -9,8 +9,9 @@ import {
 } from '@mui/icons-material';
 
 import evidenceIntelligence from '../data/evidenceIntelligence';
-import INDDocumentGenerator from '../ind/INDDocumentGenerator';
 import { endpointContext } from './EndpointBreakdown';
+
+const LazyINDDocumentGenerator = React.lazy(() => import('../ind/INDDocumentGenerator'));
 
 const DataProvenanceCard = ({ rawApiResponse, summary, endpointType, expanded, onToggle }) => (
   <Card sx={{
@@ -621,7 +622,8 @@ const EvidenceIntelligencePanel = ({ endpoint, currentAnalysis }) => {
         </DialogTitle>
         <DialogContent sx={{ p: 0 }}>
           {showINDPackage && (
-            <INDDocumentGenerator 
+            <Suspense fallback={<Typography sx={{ p: 3, color: 'white' }}>Loading export module…</Typography>}>
+            <LazyINDDocumentGenerator 
               analysisData={{
                 metadata: {
                   targetName: 'PIK3CA E542K',
@@ -674,6 +676,7 @@ const EvidenceIntelligencePanel = ({ endpoint, currentAnalysis }) => {
               onClose={handleCloseINDPackage}
               fullscreen={true}
             />
+            </Suspense>
           )}
         </DialogContent>
       </Dialog>

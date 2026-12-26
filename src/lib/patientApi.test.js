@@ -274,6 +274,17 @@ describe('AACR RAG + PGx + MTB helpers (Turn 3)', () => {
     expect(out.items).toEqual([]);
   });
 
+  it('apiPost keeps POST when init.method is undefined', async () => {
+    global.fetch = vi.fn(async (_url, init) => ({
+      ok: true,
+      json: async () => ({}),
+      text: async () => '{}',
+    }));
+    const { apiPost } = await import('./patientApi');
+    await apiPost('/api/care/pharmacogene_detect', { drugs: [] }, { method: undefined });
+    expect(global.fetch.mock.calls[0][1].method).toBe('POST');
+  });
+
   it('screenPatientPharmacogenes POSTs /api/care/pharmacogene_detect', async () => {
     global.fetch.mockResolvedValueOnce({
       ok: true,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { Box, TextField, Typography, CircularProgress, Alert } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import useAppStore from '../../store';
@@ -17,8 +17,7 @@ import TranscriptionResults from '../transcription/TranscriptionResults';
 import ProteinSynthesisResults from '../protein/ProteinSynthesisResults';
 import StructurePredictionResults from '../structure/StructurePredictionResults';
 import DemoAnalysisResults from '../analysis/DemoAnalysisResults';
-import { TargetDossierDisplay } from '../dossier/TargetDossierDisplay';
-import TargetDossierRunner from '../dossier/TargetDossierRunner';
+const LazyTargetDossierRunner = React.lazy(() => import('../dossier/TargetDossierRunner'));
 
 
 import { pik3caTrinityCampaignConfig } from '../../config/campaigns/pik3ca_trinity_campaign_config';
@@ -68,7 +67,7 @@ const componentRegistry = {
   ProteinSynthesisResults,
   StructurePredictionResults,
   DemoAnalysisResults,
-  TargetDossierDisplay: TargetDossierRunner, // Use the dedicated runner for Target Dossier
+  TargetDossierDisplay: LazyTargetDossierRunner,
 };
 
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -259,7 +258,11 @@ const ToolRunner = ({ toolConfig }) => {
 
   // For Target Dossier, use the dedicated runner component that handles its own layout
   if (toolConfig.resultsComponent === 'TargetDossierDisplay') {
-    return <ResultsComponent toolConfig={toolConfig} />;
+    return (
+      <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', my: 4 }} />}>
+        <ResultsComponent toolConfig={toolConfig} />
+      </Suspense>
+    );
   }
 
   // For other tools, use the standard input-driven flow

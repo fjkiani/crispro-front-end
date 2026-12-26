@@ -56,12 +56,12 @@
         // The browser sees this as "TypeError: Failed to fetch" (network error).
         // Fix: wrap window.fetch globally to retry on network errors and 502/503/504.
         //
-        // Only retries requests to our backend (Railway production host).
+        // Only retries requests to our Render production backend (e614).
         // All other fetches (CDN, analytics, etc.) pass through unchanged.
         // ─────────────────────────────────────────────────────────────────────────
         if (typeof window !== 'undefined' && window.fetch) {
           var _originalFetch = window.fetch;
-          var _BACKEND_HOST = 'crispro-backend-v2-production.up.railway.app'; // Railway — no sleep/hibernate
+          var _BACKEND_HOST = 'crispro-backend-v2-e614.onrender.com';
           var _MAX_RETRIES = 2;
           var _BASE_DELAY_MS = 3000;
 

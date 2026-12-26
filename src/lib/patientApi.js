@@ -43,10 +43,11 @@ export async function apiGet(path, init = {}) {
 }
 
 export async function apiPost(path, payload, init = {}) {
+  const { method: initMethod, headers: initHeaders, ...restInit } = init;
   const res = await fetch(`${API_ROOT}${path}`, {
-    method: 'POST',
-    ...init,
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(init.headers || {}) },
+    ...restInit,
+    method: initMethod || 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(initHeaders || {}) },
     body: JSON.stringify(payload ?? {}),
   });
   const body = await readJson(res);
@@ -433,6 +434,11 @@ export function buildTherapyFitV4Request(chart, patientId) {
 
 export async function scoreTherapyFitV4(request) {
   return apiPost('/api/v1/therapy-fit/score', request);
+}
+
+/** POST /api/ayesha/therapy-fit/v4/score (AK / e614 canonical v4 contract). */
+export async function scoreAyeshaTherapyFitV4(request) {
+  return apiPost('/api/ayesha/therapy-fit/v4/score', request);
 }
 
 /** Door-2 universal 4-inequality admissibility (door2_empirical_admissibility_v1.json). */
